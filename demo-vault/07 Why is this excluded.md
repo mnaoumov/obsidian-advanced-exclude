@@ -34,7 +34,8 @@ The answer comes from the very matcher that hides the files, so it never disagre
 2. Open **Settings -> Community plugins -> `Advanced Exclude`**, type `Archive/Draft.md` into **Explain a path** and press **Explain**. It says the note is excluded by `Archive/Draft.md`, line 3 of the global patterns, which overrides `!Archive/Draft.md` on line 2.
 3. Type `Archive/Old note.md` and press **Explain**: line 1, `Archive/*`, hides it.
 4. Right-click [Shared/Topic](<./Shared/Topic.md>) in the Files pane and choose **Why is this excluded?**. A notice says no line matches it.
-5. Put everything back:
+5. Under **What is excluded now**, press **Show**. It lists what is hidden, grouped by the line that hides it, with a count for each: `Archive/*` on line 1 and `Archive/Draft.md` on line 3. Open a group to see its paths.
+6. Put everything back:
 
    ```code-button
    ---
@@ -47,5 +48,6 @@ The answer comes from the very matcher that hides the files, so it never disagre
 
 ## Where to ask
 
+- **What is excluded now**, in the settings tab, lists everything hidden at once, grouped by the line that hides it, with a count per line. A line that hides far more than you meant tops the list. A hidden folder counts with everything inside it. A folder that only `Hide empty folders` hid gets a group of its own. In the `Soft` mode nothing is hidden, so the list is empty: use **Explain a path** there.
 - **Explain a path**, in the settings tab, works for any path, a file the `Full` mode removed from the vault included. Type a folder's path to explain the folder. It explains the patterns as applied, so press **Apply** first after an edit.
 - **Why is this excluded?**, in the Files pane menu of a file or a folder, works for whatever the Files pane still shows: everything in the `Soft` mode, and a note that is only soft-excluded by the [soft patterns](<./03 Exclude mode and sources.md>) in any mode.

@@ -497,6 +497,33 @@ describe('IgnorePatternsComponent', () => {
     });
   });
 
+  describe('findExcludingLine', () => {
+    it('should name the pattern line, then the Excluded files entry, and agree with explain', async () => {
+      setupIndexedDatabase();
+      const app = createApp();
+      vi.mocked(app.vault.getConfig as ReturnType<typeof vi.fn<(...$arguments: unknown[]) => unknown>>).mockReturnValue(['Templates/']);
+      const pluginSettingsComponent = createPluginSettingsComponent({
+        settings: { ignorePatterns: 'Archive/*\n!Archive/keep.md', shouldIgnoreExcludedFiles: true }
+      });
+      const component = createComponent({ app, pluginSettingsComponent });
+      await component.loadWithPromises();
+
+      expect(component.findExcludingLine({ isFolder: false, normalizedPath: 'Archive/old.md' })).toStrictEqual({
+        isIgnored: true,
+        line: { layer: PatternLayer.GlobalPatterns, lineNumber: 1, text: 'Archive/*' }
+      });
+      expect(component.findExcludingLine({ isFolder: true, normalizedPath: 'Templates' })).toStrictEqual({
+        isIgnored: true,
+        line: { layer: PatternLayer.ExcludedFiles, lineNumber: 1, text: 'Templates/' }
+      });
+      expect(component.findExcludingLine({ isFolder: false, normalizedPath: 'Archive/keep.md' })).toStrictEqual({ isIgnored: false, line: null });
+      expect(component.findExcludingLine({ isFolder: true, normalizedPath: '/' })).toStrictEqual({ isIgnored: false, line: null });
+      for (const [normalizedPath, isFolder] of [['Archive/old.md', false], ['Archive/keep.md', false], ['Templates', true], ['note.md', false]] as const) {
+        expect(component.findExcludingLine({ isFolder, normalizedPath }).isIgnored, normalizedPath).toBe(component.explain({ isFolder, normalizedPath }).isIgnored);
+      }
+    });
+  });
+
   describe('isIgnored', () => {
     it('should return false for ROOT_PATH', () => {
       setupIndexedDatabase();

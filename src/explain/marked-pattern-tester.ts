@@ -1,3 +1,4 @@
+import { ensureNonNullable } from '@mnaoumov/typescript-lib/type-guards';
 import ignore from 'ignore';
 
 /**
@@ -11,6 +12,18 @@ export enum PatternLayer {
   LocalPatterns = 'local',
   Profile = 'profile',
   SoftPatterns = 'soft'
+}
+
+/**
+ * Whether a path is excluded, and the line that excludes it.
+ */
+export interface ExcludingLine {
+  readonly isIgnored: boolean;
+  /**
+   * The line that excludes the path, or the folder above it the path inherits from. `null` when the path is not
+   * excluded.
+   */
+  readonly line: null | PatternLineOrigin;
 }
 
 /**
@@ -92,6 +105,21 @@ export class MarkedPatternTester {
       .slice(0, decidingIndex)
       .filter((line) => isNegativeLine(line.text) !== isDecidingNegative && doesLineMatch(line.text, testedPath));
     return { decidingLine, excludedFolderPath, isIgnored: result.ignored, overriddenLines };
+  }
+
+  /**
+   * Finds the line that excludes {@link normalizedPath} from one test, without the overridden-line scan of
+   * {@link explain}, so a whole hidden set can be grouped by its deciding lines.
+   *
+   * @returns Whether the path is excluded, and by which line.
+   */
+  public findExcludingLine(normalizedPath: string, isFolder: boolean): ExcludingLine {
+    if (normalizedPath === '' || normalizedPath === '/') {
+      return { isIgnored: false, line: null };
+    }
+    const result = this.tester.test(toTestedPath(normalizedPath, isFolder));
+    // `ignore` names the rule of every excluded path, the rule of the folder it inherits from included.
+    return { isIgnored: result.ignored, line: result.ignored ? ensureNonNullable(this.lines[Number(result.rule?.mark)]) : null };
   }
 
   /**

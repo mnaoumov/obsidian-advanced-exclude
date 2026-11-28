@@ -10,6 +10,7 @@ import {
 } from '@mnaoumov/typescript-lib/async';
 import { Setting } from 'obsidian';
 
+import type { ExcludedNowReport } from '../explain/excluded-now.ts';
 import type { PathExplanation } from '../explain/path-explanation.ts';
 import type { IgnorePatternsComponent } from '../patterns/ignore-patterns-component.ts';
 import type { PluginSettingsComponent } from './plugin-settings-component.ts';
@@ -22,6 +23,7 @@ import {
   GIT_IGNORE_FILE,
   OBSIDIAN_IGNORE_FILE
 } from '../constants.ts';
+import { renderExcludedNow } from '../explain/excluded-now-view.ts';
 import { renderPathExplanation } from '../explain/path-explanation.ts';
 import { attachPatternValidation } from '../patterns/pattern-findings-view.ts';
 import { ProfileEditModal } from '../profiles/profile-edit-modal.ts';
@@ -92,20 +94,25 @@ const SUGGESTION_REMOVAL_TOGGLES: readonly SuggestionRemovalToggle[] = [
 ];
 
 interface PluginSettingsTabConstructorParams extends PluginSettingsTabBaseConstructorParams<PluginSettings> {
+  readonly collectExcludedNow: (this: void) => Promise<ExcludedNowReport>;
   readonly explainTypedPath: (this: void, typedPath: string) => Promise<null | PathExplanation>;
   readonly ignorePatternsComponent: IgnorePatternsComponent;
   readonly pluginSettingsComponent: PluginSettingsComponent;
 }
 
 export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
+  private readonly collectExcludedNow: () => Promise<ExcludedNowReport>;
   // Kept across re-renders, so a refresh of the tab does not lose the path being explained.
   private explainedPath = '';
   private readonly explainTypedPath: (typedPath: string) => Promise<null | PathExplanation>;
   private readonly ignorePatternsComponent: IgnorePatternsComponent;
+  // Kept across re-renders, like `explainedPath`.
+  private isExcludedNowShown = false;
   private readonly profileSettingsComponent: PluginSettingsComponent;
 
   public constructor(params: PluginSettingsTabConstructorParams) {
     super(params);
+    this.collectExcludedNow = params.collectExcludedNow;
     this.explainTypedPath = params.explainTypedPath;
     this.ignorePatternsComponent = params.ignorePatternsComponent;
     this.profileSettingsComponent = params.pluginSettingsComponent;
@@ -457,6 +464,32 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
                 });
               if (this.explainedPath.trim() !== '') {
                 invokeAsyncSafely(explain);
+              }
+            }
+          }),
+          this.settingEx({
+            desc: createFragment((f) => {
+              f.appendText('Lists what is hidden right now, grouped by the line that decides it, with a count for each, so a line that matches far more than you meant stands out. Open a group to see some of its paths.');
+              f.createEl('br');
+              f.appendText('Nothing is read until you press ');
+              appendCodeBlock(f, 'Show');
+              f.appendText('. It lists the patterns as applied, so press ');
+              appendCodeBlock(f, 'Apply');
+              f.appendText(' first after an edit.');
+            }),
+            name: 'What is excluded now',
+            render: (setting) => {
+              const resultEl = setting.settingEl.createDiv({ cls: 'advanced-exclude-excluded-now' });
+              const show = async (): Promise<void> => {
+                this.isExcludedNowShown = true;
+                renderExcludedNow(resultEl, await this.collectExcludedNow());
+              };
+              setting.addButton((button) => {
+                button.setButtonText('Show').onClick(convertAsyncToSync(show));
+              });
+              // A re-render of the tab keeps an open list open, read afresh.
+              if (this.isExcludedNowShown) {
+                invokeAsyncSafely(show);
               }
             }
           })

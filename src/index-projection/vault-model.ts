@@ -132,6 +132,23 @@ export class VaultModel {
   }
 
   /**
+   * Returns how many paths the subtree of a path holds, the path included, or `0` for an unknown path.
+   */
+  public countSubtree(normalizedPath: string): number {
+    const node = this.nodes.get(normalizedPath);
+    if (!node) {
+      return 0;
+    }
+    let count = 0;
+    const stack = [node];
+    for (let current = stack.pop(); current; current = stack.pop()) {
+      count++;
+      stack.push(...(current.children?.values() ?? []));
+    }
+    return count;
+  }
+
+  /**
    * Removes a path and its entire subtree from the model, then recomputes the
    * ancestor chain (a folder may flip hidden once it loses its last visible
    * child). Returns the visibility flips among the surviving ancestors.
@@ -146,6 +163,19 @@ export class VaultModel {
     node.parent?.children?.delete(normalizedPath);
 
     return this.propagateFrom(node.parent);
+  }
+
+  /**
+   * Returns the hidden children of a folder, or nothing for a file or an unknown path.
+   */
+  public getHiddenChildren(normalizedPath: string): VaultModelEntry[] {
+    const result: VaultModelEntry[] = [];
+    for (const child of this.nodes.get(normalizedPath)?.children?.values() ?? []) {
+      if (!child.isVisible) {
+        result.push({ isFolder: child.isFolder, path: child.path });
+      }
+    }
+    return result;
   }
 
   /**

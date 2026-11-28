@@ -9,6 +9,7 @@ import { requestAnimationFrameAsync } from '@mnaoumov/typescript-lib/async';
 import { noop } from '@mnaoumov/typescript-lib/function';
 import { getDataAdapterEx } from '@obsidian-typings/obsidian-public-latest/implementations';
 
+import type { HiddenTree } from '../explain/excluded-now.ts';
 import type { VaultLoadPatchComponent } from '../patches/vault-load-patch-component.ts';
 import type { IgnorePatternsComponent } from '../patterns/ignore-patterns-component.ts';
 import type { PluginSettingsComponent } from '../settings/plugin-settings-component.ts';
@@ -248,6 +249,14 @@ export class IndexProjectionComponent extends ComponentEx {
    */
   public getHiddenCount(): number {
     return this.vaultModel.getPathsByVisibility(false).length;
+  }
+
+  /**
+   * The model's hidden set as a tree, read by the settings tab's `What is excluded now` list. In `Full` mode the hidden
+   * files are gone from `app.vault`, so the model is the only place that still knows them.
+   */
+  public getHiddenTree(): HiddenTree {
+    return this.vaultModel;
   }
 
   public async onLayoutReady(): Promise<void> {

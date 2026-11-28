@@ -6,8 +6,10 @@ import { PluginDataHandler } from '@mnaoumov/obsidian-lib/data-handler';
 import { PluginBase } from '@mnaoumov/obsidian-lib/plugin/plugin';
 import { PluginEventSourceImpl } from '@mnaoumov/obsidian-lib/plugin/plugin-event-source';
 
+import type { ExcludedNowReport } from './explain/excluded-now.ts';
 import type { PathExplanation } from './explain/path-explanation.ts';
 
+import { collectExcludedNow } from './explain/excluded-now.ts';
 import { PathExplainer } from './explain/path-explainer.ts';
 import { ExcludeMenuComponent } from './files-pane/exclude-menu-component.ts';
 import { ExplainMenuComponent } from './files-pane/explain-menu-component.ts';
@@ -103,6 +105,12 @@ export class Plugin extends PluginBase {
     this.addChild(fileTreeComponent);
 
     const pluginSettingsTab = new PluginSettingsTab({
+      collectExcludedNow: (): Promise<ExcludedNowReport> =>
+        collectExcludedNow({
+          excludeMode: pluginSettingsComponent.effectiveSettings.excludeMode,
+          findExcludingLine: (entry) => ignorePatternsComponent.findExcludingLine({ isFolder: entry.isFolder, normalizedPath: entry.path }),
+          hiddenTree: indexProjectionComponent.getHiddenTree()
+        }),
       // Closes over `pathExplainer`, created further down: it is only called when the user explains a path in the tab.
       explainTypedPath: (typedPath: string): Promise<null | PathExplanation> => pathExplainer.explainTypedPath(typedPath),
       ignorePatternsComponent,

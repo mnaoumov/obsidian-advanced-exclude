@@ -287,6 +287,32 @@ describe('VaultModel', () => {
     });
   });
 
+  describe('getHiddenChildren and countSubtree', () => {
+    it('lists the hidden children of a folder and counts a subtree', () => {
+      const model = buildHidingEmpty(
+        [
+          { isFolder: true, path: 'a' },
+          { isFolder: true, path: 'a/b' },
+          { isFolder: false, path: 'a/b/x.md' },
+          { isFolder: false, path: 'a/y.md' },
+          { isFolder: false, path: 'keep.md' }
+        ],
+        matcher(['a/b/', 'a/y.md'])
+      );
+
+      expect(model.getHiddenChildren('a')).toEqual([
+        { isFolder: true, path: 'a/b' },
+        { isFolder: false, path: 'a/y.md' }
+      ]);
+      expect(model.getHiddenChildren('/')).toEqual([{ isFolder: true, path: 'a' }]);
+      expect(model.getHiddenChildren('keep.md')).toEqual([]);
+      expect(model.getHiddenChildren('missing')).toEqual([]);
+      expect(model.countSubtree('a')).toBe(4);
+      expect(model.countSubtree('a/y.md')).toBe(1);
+      expect(model.countSubtree('missing')).toBe(0);
+    });
+  });
+
   describe('getHideRoots', () => {
     it('returns only the topmost hidden node of a fully-ignored subtree', () => {
       const model = build(

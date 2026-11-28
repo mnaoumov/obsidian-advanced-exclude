@@ -80,12 +80,15 @@ const HIDDEN_FROM_BY_MODE: Record<ExcludeMode.FilesPane | ExcludeMode.Full, stri
   [ExcludeMode.Full]: 'hidden from the whole app'
 };
 
-function describeLayer(line: PatternLineOrigin): string {
-  return LAYER_DESCRIBERS[line.layer](line);
+/**
+ * @returns The line as a `` `code` ``-marked phrase: its text, its line number and its layer.
+ */
+export function describeLine(line: PatternLineOrigin): string {
+  return `\`${line.text}\`, line ${String(line.lineNumber)} of ${describeLayer(line)}`;
 }
 
-function describeLine(line: PatternLineOrigin): string {
-  return `\`${line.text}\`, line ${String(line.lineNumber)} of ${describeLayer(line)}`;
+function describeLayer(line: PatternLineOrigin): string {
+  return LAYER_DESCRIBERS[line.layer](line);
 }
 
 function describePatternVerdict(verdict: PatternVerdictExplanation, listName: string): string[] {

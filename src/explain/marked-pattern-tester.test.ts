@@ -59,6 +59,9 @@ describe('MarkedPatternTester', () => {
           const isExpected = plain.ignores(isFolder ? `${path}/` : path);
           expect(tester.ignores(path, isFolder), path).toBe(isExpected);
           expect(tester.explain(path, isFolder).isIgnored, path).toBe(isExpected);
+          const excludingLine = tester.findExcludingLine(path, isFolder);
+          expect(excludingLine.isIgnored, path).toBe(isExpected);
+          expect(excludingLine.line, path).toStrictEqual(isExpected ? tester.explain(path, isFolder).decidingLine : null);
         }
       });
     }
@@ -138,6 +141,17 @@ describe('MarkedPatternTester', () => {
 
     expect(tester.explain('', true).isIgnored).toBe(false);
     expect(tester.explain('/', true).decidingLine).toBeNull();
+    expect(tester.findExcludingLine('', true)).toStrictEqual({ isIgnored: false, line: null });
+    expect(tester.findExcludingLine('/', true)).toStrictEqual({ isIgnored: false, line: null });
+  });
+
+  it('finds the folder line a path inside an excluded folder inherits', () => {
+    const tester = new MarkedPatternTester(layered('Archive/\n!Archive/keep.md'));
+
+    expect(tester.findExcludingLine('Archive/keep.md', false)).toStrictEqual({
+      isIgnored: true,
+      line: { layer: PatternLayer.GlobalPatterns, lineNumber: 1, text: 'Archive/' }
+    });
   });
 
   it('keeps the layer details of every line', () => {

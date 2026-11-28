@@ -12,6 +12,7 @@ import {
   vi
 } from 'vitest';
 
+import type { CollectExcludedNowParams } from './explain/excluded-now.ts';
 import type { FileTreeComponent } from './files-pane/file-tree-component.ts';
 import type { ProfileSwitcherComponent } from './profiles/profile-switcher-component.ts';
 
@@ -60,7 +61,10 @@ vi.mock('./files-pane/file-tree-component.ts', () => ({
 const mockReapplyToFilesPane = vi.fn();
 const mockUpdate = vi.fn().mockResolvedValue(undefined);
 
+const mockHiddenTree = { countSubtree: vi.fn(), getHiddenChildren: vi.fn(), getHideRoots: vi.fn() };
+
 class MockIndexProjectionComponent extends Component {
+  public getHiddenTree = vi.fn(() => mockHiddenTree);
   public reapplyToFilesPane = mockReapplyToFilesPane;
   public update = mockUpdate;
 }
@@ -72,6 +76,7 @@ vi.mock('./index-projection/index-projection-component.ts', () => ({
   })
 }));
 
+const mockFindExcludingLine = vi.fn(() => ({ isIgnored: false, line: null }));
 let capturedIsSettingsTabOpen: (() => boolean) | undefined;
 let capturedOnUpdateFileTree: (() => Promise<void>) | undefined;
 let capturedOnLocalPatternsChange: (() => void) | undefined;
@@ -83,6 +88,7 @@ vi.mock('./patterns/ignore-patterns-component.ts', () => ({
     capturedOnUpdateFileTree = params.onUpdateFileTree;
     const component = new ComponentEx();
     Object.assign(component, {
+      findExcludingLine: mockFindExcludingLine,
       onLocalPatternsChange: (listener: () => void): () => void => {
         capturedOnLocalPatternsChange = listener;
         return noop;
@@ -159,8 +165,13 @@ vi.mock('./settings/plugin-settings-component.ts', () => ({
   // A ComponentEx, not a plain Component: onloadImpl awaits its `loadWithPromises`.
   // eslint-disable-next-line prefer-arrow-callback, func-names -- mock must be constructable with `new` and return a real loadable Component.
   PluginSettingsComponent: vi.fn(function () {
-    return new ComponentEx();
+    return Object.assign(new ComponentEx(), { effectiveSettings: { excludeMode: 'Full' } });
   })
+}));
+
+const mockCollectExcludedNow = vi.fn<(params: CollectExcludedNowParams) => Promise<unknown>>().mockResolvedValue({ excludeMode: 'Full', groups: [], hiddenCount: 0 });
+vi.mock('./explain/excluded-now.ts', () => ({
+  collectExcludedNow: (params: CollectExcludedNowParams): Promise<unknown> => mockCollectExcludedNow(params)
 }));
 
 vi.mock('./files-pane/explain-menu-component.ts', () => ({
@@ -179,15 +190,18 @@ vi.mock('./explain/path-explainer.ts', () => ({
 }));
 
 interface MockSettingsTabParams {
+  readonly collectExcludedNow: () => Promise<unknown>;
   readonly explainTypedPath: (typedPath: string) => Promise<unknown>;
 }
 
+let capturedCollectExcludedNow: (() => Promise<unknown>) | undefined;
 let capturedExplainTypedPath: ((typedPath: string) => Promise<unknown>) | undefined;
 let isMockSettingsTabOpen = false;
 const mockSettingsTabRefresh = vi.fn();
 vi.mock('./settings/plugin-settings-tab.ts', () => ({
   // eslint-disable-next-line prefer-arrow-callback, func-names -- mock must be constructable with `new`.
   PluginSettingsTab: vi.fn(function (params: MockSettingsTabParams) {
+    capturedCollectExcludedNow = params.collectExcludedNow;
     capturedExplainTypedPath = params.explainTypedPath;
     return {
       get isOpen(): boolean {
@@ -348,6 +362,19 @@ describe('Plugin', () => {
     await capturedExplainTypedPath?.('a.md');
 
     expect(mockExplainTypedPath).toHaveBeenCalledWith('a.md');
+  });
+
+  it('should wire the settings tab excluded-now list to the projection hidden set and the deciding lines', async () => {
+    const plugin = new Plugin(app.asOriginalType__(), manifest);
+    await plugin.onload();
+
+    await capturedCollectExcludedNow?.();
+
+    const params = mockCollectExcludedNow.mock.calls[0]?.[0];
+    expect(params?.excludeMode).toBe('Full');
+    expect(params?.hiddenTree).toBe(mockHiddenTree);
+    params?.findExcludingLine({ isFolder: true, path: 'Archive' });
+    expect(mockFindExcludingLine).toHaveBeenCalledWith({ isFolder: true, normalizedPath: 'Archive' });
   });
 
   it('should wire isSettingsTabOpen to the settings tab', async () => {
