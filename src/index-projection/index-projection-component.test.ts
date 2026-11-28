@@ -1311,6 +1311,22 @@ describe('IndexProjectionComponent', () => {
     });
   });
 
+  describe('getHiddenTree', () => {
+    it('reads the hidden set from the model, where Full mode keeps what it removed from the vault', async () => {
+      const { component } = setup({
+        entries: [
+          { isFolderFlag: false, path: 'drop.md' },
+          { isFolderFlag: false, path: 'keep.md' }
+        ],
+        isIgnored: (path) => path === 'drop.md'
+      });
+
+      await component.applyFull();
+
+      expect(component.getHiddenTree().getHideRoots()).toEqual([{ isFolder: false, path: 'drop.md' }]);
+    });
+  });
+
   describe('fast enable', () => {
     beforeEach(() => {
       vi.useFakeTimers();

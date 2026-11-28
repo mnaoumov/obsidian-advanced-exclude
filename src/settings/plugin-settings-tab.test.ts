@@ -25,12 +25,15 @@ import {
   vi
 } from 'vitest';
 
+import type { ExcludedNowReport } from '../explain/excluded-now.ts';
 import type { PathExplanation } from '../explain/path-explanation.ts';
 import type { IgnorePatternsComponent } from '../patterns/ignore-patterns-component.ts';
 import type { ProfileEditModal } from '../profiles/profile-edit-modal.ts';
 import type { EffectiveSettings } from '../profiles/profiles.ts';
 import type { PluginSettingsComponent } from './plugin-settings-component.ts';
 
+import { ExcludedNowGroupKind } from '../explain/excluded-now.ts';
+import { PatternLayer } from '../explain/marked-pattern-tester.ts';
 import { resolveProfile } from '../profiles/profiles.ts';
 import { PluginSettingsTab } from './plugin-settings-tab.ts';
 import {
@@ -125,6 +128,7 @@ function renderRows(tab: PluginSettingsTab): void {
 
 describe('PluginSettingsTab', { timeout: SETTINGS_TAB_TIMEOUT_IN_MILLISECONDS }, () => {
   let app: App;
+  let collectExcludedNow: ReturnType<typeof vi.fn<() => Promise<ExcludedNowReport>>>;
   let explainTypedPath: ReturnType<typeof vi.fn<(typedPath: string) => Promise<null | PathExplanation>>>;
   let ignorePatternsComponent: IgnorePatternsComponent;
   let activeProfileId: null | string;
@@ -202,7 +206,9 @@ describe('PluginSettingsTab', { timeout: SETTINGS_TAB_TIMEOUT_IN_MILLISECONDS },
     });
 
     explainTypedPath = vi.fn(() => Promise.resolve(null));
+    collectExcludedNow = vi.fn(() => Promise.resolve<ExcludedNowReport>({ excludeMode: ExcludeMode.Full, groups: [], hiddenCount: 0 }));
     tab = new PluginSettingsTab({
+      collectExcludedNow,
       explainTypedPath,
       ignorePatternsComponent,
       plugin,
@@ -272,6 +278,32 @@ describe('PluginSettingsTab', { timeout: SETTINGS_TAB_TIMEOUT_IN_MILLISECONDS },
     });
   });
 
+  describe('what is excluded now', () => {
+    it('should read nothing until Show is pressed, then list the groups, and re-read on a re-render', async () => {
+      collectExcludedNow.mockResolvedValue({
+        excludeMode: ExcludeMode.Full,
+        groups: [{ count: 3, kind: ExcludedNowGroupKind.Line, line: { layer: PatternLayer.GlobalPatterns, lineNumber: 1, text: 'Archive/' }, samples: [] }],
+        hiddenCount: 3
+      });
+      const handlers = captureButtonHandlers(tab);
+      await waitForAllAsyncOperations();
+      expect(collectExcludedNow).not.toHaveBeenCalled();
+
+      handlers.get('Show')?.[0]?.(new MouseEvent('click'));
+      await waitForAllAsyncOperations();
+
+      const resultEl = tab.containerEl.querySelector('.advanced-exclude-excluded-now');
+      expect(resultEl?.querySelector('.advanced-exclude-excluded-now-summary')?.textContent).toBe('3 paths hidden from the whole app, by 1 group:');
+      expect(resultEl?.querySelector('summary')?.textContent).toBe('3 paths: Archive/, line 1 of the global patterns.');
+
+      tab.containerEl.empty();
+      renderRows(tab);
+      await waitForAllAsyncOperations();
+      expect(collectExcludedNow).toHaveBeenCalledTimes(2);
+      expect(tab.containerEl.querySelector('.advanced-exclude-excluded-now')?.querySelector('summary')?.textContent).toBe('3 paths: Archive/, line 1 of the global patterns.');
+    });
+  });
+
   describe('display', () => {
     it('should create settings UI elements in containerEl', () => {
       renderRows(tab);
@@ -307,7 +339,7 @@ describe('PluginSettingsTab', { timeout: SETTINGS_TAB_TIMEOUT_IN_MILLISECONDS },
         refreshLocalPatterns,
         scheduleLocalPatternsSave
       });
-      tab = new PluginSettingsTab({ explainTypedPath, ignorePatternsComponent, plugin: strictProxy<Plugin>({ app: app.asOriginalType__() }), pluginSettingsComponent });
+      tab = new PluginSettingsTab({ collectExcludedNow, explainTypedPath, ignorePatternsComponent, plugin: strictProxy<Plugin>({ app: app.asOriginalType__() }), pluginSettingsComponent });
 
       renderRows(tab);
 

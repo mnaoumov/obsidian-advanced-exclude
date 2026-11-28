@@ -18,6 +18,7 @@ import {
 
 import type { ExcludedFilesMatcher } from '../explain/excluded-files.ts';
 import type {
+  ExcludingLine,
   PatternLineOrigin,
   PatternVerdictExplanation
 } from '../explain/marked-pattern-tester.ts';
@@ -132,6 +133,8 @@ interface IgnorePatternsComponentExplainParams {
   readonly isFolder: boolean;
   readonly normalizedPath: string;
 }
+
+type IgnorePatternsComponentFindExcludingLineParams = IgnorePatternsComponentExplainParams;
 
 interface IgnorePatternsComponentIsIgnoredParams {
   readonly isFolder: boolean;
@@ -272,6 +275,23 @@ export class IgnorePatternsComponent extends LayoutReadyComponent {
       isIgnored: patterns.isIgnored || excludedFilesEntry !== null,
       patterns
     };
+  }
+
+  /**
+   * Finds the line that excludes a path, from the patterns applied now: a pattern line first, then Obsidian's
+   * `Excluded files` entry while `Ignore excluded files` is on, the order {@link isIgnored} checks them in. Cheaper than
+   * {@link explain}, which also scans for the lines the deciding one overrides.
+   *
+   * @returns Whether the path is excluded, and by which line.
+   */
+  public findExcludingLine(params: IgnorePatternsComponentFindExcludingLineParams): ExcludingLine {
+    const { isFolder, normalizedPath } = params;
+    const patternLine = this.getIgnoreTester().findExcludingLine(normalizedPath, isFolder);
+    if (patternLine.isIgnored || normalizedPath === ROOT_PATH) {
+      return patternLine;
+    }
+    const excludedFilesEntry = findExcludedFilesMatch(this.getExcludedFilesMatchers(), normalizedPath, isFolder);
+    return { isIgnored: excludedFilesEntry !== null, line: excludedFilesEntry };
   }
 
   /**
