@@ -112,7 +112,7 @@ const DEMO_PROFILES: DemoProfile[] = [
  * Makes `profileId` the active profile on this device, or goes back to the base settings for `null`.
  *
  * Manual equivalent: click the `Exclude:` item in the status bar and pick the profile, or run
- * **`Advanced Exclude`: Switch profile...**.
+ * `Advanced Exclude: Switch profile...`.
  */
 export async function activateProfile(app: App, profileId: null | string): Promise<void> {
   const plugin = app.plugins.getPlugin(PLUGIN_ID) as AdvancedExcludePlugin | null;

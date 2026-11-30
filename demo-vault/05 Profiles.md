@@ -8,7 +8,7 @@ The profiles themselves are stored in the plugin's `data.json`, so they sync wit
 
 When no profile is active, the **base settings** apply - the ignore patterns and toggles at the top of the settings tab, the ones [01 Exclude a folder](<./01 Exclude a folder.md>) to [04 Settings](<./04 Settings.md>) describe. A profile starts from them and overrides only what it sets.
 
-Switch profiles from the `Exclude:` item in the status bar, or with the **`Advanced Exclude`: Switch profile...** and **`Advanced Exclude`: Use base settings** commands. The status-bar item appears once a profile exists.
+Switch profiles from the `Exclude:` item in the status bar, or with the `Advanced Exclude: Switch profile...` and `Advanced Exclude: Use base settings` commands. The status-bar item appears once a profile exists.
 
 ```code-button
 ---
