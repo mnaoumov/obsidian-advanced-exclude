@@ -1,5 +1,32 @@
 # CHANGELOG
 
+## 5.3.0
+
+This release has 4 new features, 2 fixes and 8 documentation changes. 3 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- list what is excluded now in the settings tab, grouped by the deciding line
+- optionally remove soft-excluded files from the quick switcher and link suggestions
+- explain why a path is excluded, naming the deciding line, its layer and the lines it overrode
+- Files pane menu items to exclude an item, or everything else in its folder
+
+### Fixed
+
+- **deps:** float `@mnaoumov/obsidian-lib` to ^13.1.0 and the dev dependencies to their latest
+- **deps:** float @mnaoumov/typescript-dev-toolkit to ^11.1.2
+
+### Documentation
+
+- link the Why is this excluded demo note from the start note
+- write command names as one code span, never bold
+- **readme:** add the missing comma to the Debugging section
+- write the remaining command names as code
+- write command names as one code span
+- say the Open demo vault command is desktop-only
+- **readme:** refresh the See also table with four newer similar plugins
+- **readme:** switch the badge line to the plugin set
+
 ## 5.2.0
 
 This release has 1 new feature. 2 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
