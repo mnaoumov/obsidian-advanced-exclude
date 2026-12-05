@@ -18,3 +18,4 @@ Every pattern set these notes teach has a button, because multi-line `gitignore`
 - [04 Settings](<./04 Settings.md>)
 - [05 Profiles](<./05 Profiles.md>)
 - [06 Exclude from the Files pane menu](<./06 Exclude from the Files pane menu.md>)
+- [07 Why is this excluded](<./07 Why is this excluded.md>)
