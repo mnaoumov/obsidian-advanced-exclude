@@ -522,6 +522,7 @@ export class IndexProjectionComponent extends ComponentEx {
    */
   private computeUniverseSignature(hiddenEntries: readonly VaultModelEntry[]): string {
     const paths: string[] = [];
+    // eslint-disable-next-line obsidian-dev-toolkit/no-vault-walk-before-metadata-cache-ready -- The projection must hide ignored files before the metadata cache indexes them; this walk reads paths only, never getFileCache().
     for (const file of this.app.vault.getAllLoadedFiles()) {
       if (file.path !== ROOT_PATH) {
         paths.push(file.path);
@@ -559,6 +560,7 @@ export class IndexProjectionComponent extends ComponentEx {
     if (this.projectionMode !== ExcludeMode.Full) {
       return [];
     }
+    // eslint-disable-next-line obsidian-dev-toolkit/no-vault-walk-before-metadata-cache-ready -- The projection must hide ignored files before the metadata cache indexes them; this walk reads paths only, never getFileCache().
     const loadedPaths = new Set(this.app.vault.getAllLoadedFiles().map((file) => file.path));
     return this.vaultModel.getPathsByVisibility(true).filter((entry) => !loadedPaths.has(entry.path));
   }
@@ -638,6 +640,7 @@ export class IndexProjectionComponent extends ComponentEx {
     for (const entry of stored.entries) {
       byPath.set(entry.path, entry);
     }
+    // eslint-disable-next-line obsidian-dev-toolkit/no-vault-walk-before-metadata-cache-ready -- The projection must hide ignored files before the metadata cache indexes them; this walk reads paths only, never getFileCache().
     for (const file of this.app.vault.getAllLoadedFiles()) {
       if (file.path === ROOT_PATH) {
         continue;
