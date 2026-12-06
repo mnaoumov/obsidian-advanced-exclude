@@ -46,7 +46,9 @@
     "wdio",
     "wildmatch",
     "xdigit",
-    "yieldable"
+    "yieldable",
+    "edgedriver",
+    "geckodriver"
   ],
   "ignoreWords": [],
   "import": [],
