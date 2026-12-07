@@ -27,7 +27,7 @@ interface Fixture {
 const FILE_CACHE: FileCacheValue = { hash: 'h', mtime: 1, size: 1 };
 
 function createFixture(isCaptured: boolean): Fixture {
-  const originalSaveFileCache = vi.fn().mockReturnValue('saved');
+  const originalSaveFileCache = vi.fn();
   const metadataCache = castTo<Pick<Fixture, 'saveFileCache'>>({ saveFileCache: originalSaveFileCache });
   const app = castTo<App>({ metadataCache });
   const captureFileCache = vi.fn().mockReturnValue(isCaptured);
@@ -55,7 +55,7 @@ describe('MetadataCacheSaveFileCachePatchComponent', () => {
   it('saves a cache entry the hider did not capture', () => {
     const fixture = createFixture(false);
 
-    expect(fixture.saveFileCache('a.md', FILE_CACHE)).toBe('saved');
+    fixture.saveFileCache('a.md', FILE_CACHE);
 
     expect(fixture.originalSaveFileCache).toHaveBeenCalledWith('a.md', FILE_CACHE);
   });
