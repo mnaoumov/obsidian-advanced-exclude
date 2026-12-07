@@ -2,61 +2,84 @@
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mnaoumov) [![GitHub release](https://img.shields.io/github/v/release/mnaoumov/obsidian-advanced-exclude)](https://github.com/mnaoumov/obsidian-advanced-exclude/releases) [![Obsidian downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fobsidianmd%2Fobsidian-releases%2Fmaster%2Fcommunity-plugin-stats.json&query=%24%5B%27advanced-exclude%27%5D.downloads&label=Obsidian%20downloads)](https://community.obsidian.md/plugins/advanced-exclude) [![Minimum Obsidian version](https://img.shields.io/github/manifest-json/minAppVersion/mnaoumov/obsidian-advanced-exclude?label=Obsidian)](https://github.com/mnaoumov/obsidian-advanced-exclude/blob/main/manifest.json) [![Coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/mnaoumov/obsidian-advanced-exclude)
 
-[Obsidian](https://obsidian.md/)'s `Files and links > Excluded files` setting does less than its name suggests: excluded files still sit in the Files pane, still turn up in Backlinks, still appear in search. They are de-emphasized, not excluded.
-
-This plugin makes them behave as though they are not there, and lets you say which ones with [`gitignore`](https://git-scm.com/docs/gitignore) syntax — the pattern language you already know — kept in two places: global patterns in the plugin settings, which [`Obsidian Sync`](https://help.obsidian.md/sync) carries to every device, and local patterns in a `.obsidianignore` file for this device only. Your existing `.gitignore` and Obsidian's own setting can feed it too.
-
-> [!WARNING]
->
-> The plugin makes Obsidian behave like the ignored files do not exist. This might affect features like [`Obsidian Sync`](https://help.obsidian.md/sync), [`Obsidian Publish`](https://help.obsidian.md/publish), etc.
->
-> Ensure you configured the plugin correctly to avoid data loss.
+Makes the files you choose disappear from Obsidian, picked with `gitignore` patterns, where the built-in `Excluded files` setting only dims them.
 
 <!-- markdownlint-disable MD033 -->
 
-<a href="https://github.com/mnaoumov/obsidian-advanced-exclude/blob/HEAD/images/screenshots/screenshot-desktop-1.png"><img src="images/screenshots/screenshot-desktop-1.png" alt="Excluded files still sit in your file explorer" width="600"></a>
-
-<details>
-<summary>More screenshots</summary>
-
-<div>
-<a href="https://github.com/mnaoumov/obsidian-advanced-exclude/blob/HEAD/images/screenshots/screenshot-desktop-2.png"><img src="images/screenshots/screenshot-desktop-2.png" alt="One gitignore line later, they are not there at all" width="600"></a>
-<a href="https://github.com/mnaoumov/obsidian-advanced-exclude/blob/HEAD/images/screenshots/screenshot-mobile-1.png"><img src="images/screenshots/screenshot-mobile-1.png" alt="Excluded files still sit in your file explorer" width="270"></a>
-<a href="https://github.com/mnaoumov/obsidian-advanced-exclude/blob/HEAD/images/screenshots/screenshot-mobile-2.png"><img src="images/screenshots/screenshot-mobile-2.png" alt="One gitignore line later, they are not there at all" width="270"></a>
-</div>
-
-</details>
+<a href="https://github.com/mnaoumov/obsidian-advanced-exclude/blob/HEAD/images/films/exclude-folder.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/mnaoumov/obsidian-advanced-exclude/HEAD/images/films/exclude-folder.png"><img src="images/films/exclude-folder.gif" alt="A folder is right-clicked in the Files pane and excluded, and it leaves the Files pane and the quick switcher, until the patterns are cleared and it comes back" width="600"></picture></a>
 
 <!-- markdownlint-enable MD033 -->
 
-## Demo vault
+- Excluded files leave the Files pane, Backlinks, search and graph, as if they were not in the vault.
+- Patterns in `gitignore` syntax: global ones that sync, and local ones in `.obsidianignore` for one device.
+- One right-click excludes a file or folder, and another says which line excluded it.
+- Three modes, from removing files from Obsidian's index to leaving them out of search only.
 
-**The documentation is a demo vault.** Every feature has a note that explains what it does and why you would want it, with folders already in place to hide and un-hide.
+## Quick start
 
-**[Start reading here](<./demo-vault/00 Start.md>)** — it is plain markdown, so it works on `GitHub` with nothing installed.
+1. Install the plugin from [the official Community Plugins repository](https://community.obsidian.md/plugins/advanced-exclude) and enable it.
+2. Right-click a folder in the Files pane and choose `Exclude`, or type a pattern such as `Archive/` into the plugin's `Global patterns` setting.
 
-A copy of the vault ships with every release. You can access it via any of the following:
+The documentation is an interactive demo vault, with folders already in place to hide and un-hide. You can open it by:
 
-1. Running the `Advanced Exclude: Open demo vault` command, on desktop. The command is not available on mobile, so use the next option there.
-2. Downloading `advanced-exclude-demo-vault.zip` from the [Releases](https://github.com/mnaoumov/obsidian-advanced-exclude/releases). It unzips into a single `advanced-exclude-demo-vault-<version>` folder.
-3. Browsing its source in [`demo-vault/`](./demo-vault/README.md) in this repository.
+1. [Browsing it online](https://mnaoumov.dev/obsidian-advanced-exclude/), with nothing installed.
+2. Running the `Advanced Exclude: Open demo vault` command, on desktop.
+3. Downloading `advanced-exclude-demo-vault.zip` from the [Releases](https://github.com/mnaoumov/obsidian-advanced-exclude/releases).
 
-## What it does
+> [!WARNING]
+>
+> The plugin makes Obsidian behave like the ignored files do not exist. This might affect features like [`Obsidian Sync`](https://help.obsidian.md/sync), [`Obsidian Publish`](https://help.obsidian.md/publish), etc. See [Sync and Publish](https://github.com/mnaoumov/obsidian-advanced-exclude/blob/HEAD/docs/sync-and-publish.md) before you exclude anything in a synced or published vault.
 
-- **Exclude with `gitignore` syntax** — a folder, an extension, a path, in two settings text areas: global patterns that sync with your vault, and local patterns kept in `.obsidianignore` for one device. A line starting with `#` is a comment, as in `.gitignore`; write `\#` for a pattern that really starts with `#`. [01 Exclude a folder](<./demo-vault/01 Exclude a folder.md>)
-- **Exclude from the Files pane menu** — right-click a file, a folder or a selection and choose `Exclude`, or `Exclude everything else in this folder` to keep only those items. The line is written for you, escaped and anchored at the vault root, to the global patterns or, by a setting, to `.obsidianignore`, and applied at once. [06 Exclude from the Files pane menu](<./demo-vault/06 Exclude from the Files pane menu.md>)
-- **See why a path is excluded** — right-click a file or folder and choose `Why is this excluded?`, or type a path in the settings tab's `Explain a path` box for one that is hidden. It names the line that decided the verdict, the layer it came from (the global patterns, a profile or a file it imports, `.obsidianignore`, `.gitignore`, Obsidian's `Excluded files`, `Soft patterns`, a property rule) and its line number, plus any earlier line it overrode, such as the line a `!` line brought the path back from. [07 Why is this excluded](<./demo-vault/07 Why is this excluded.md>)
-- **See everything that is excluded now** — the settings tab's `What is excluded now` lists the hidden files and folders grouped by the line that hides them, with a count for each, so a line that matches far more than you meant stands out. Open a group to see some of its paths. It reads nothing until you press `Show`, so it stays cheap on a vault of 90,000 files. [07 Why is this excluded](<./demo-vault/07 Why is this excluded.md>)
-- **Whitelist instead of blacklist**, including the negation trap that catches most people: once `*` ignores everything, folders must be re-included with `!*/` before any `!file` rule can reach inside them. [02 Whitelist with negation](<./demo-vault/02 Whitelist with negation.md>)
-- **Catch pattern mistakes as you type** — every pattern box lists, under it, the lines that match nothing (an unclosed `[`, a lone `\` at the end, a `./` path) in red, and the lines that probably mean something else (a `\` between folders, a trailing space, a regular expression copied from Obsidian's `Excluded files`) in amber. Nothing is blocked: every line is still saved and applied. When `.obsidianignore` is edited outside Obsidian and gains an error, a notice names the line when you come back.
+## Feature tour
 
-- **Choose where patterns come from and how hard they hide** — your `.gitignore`, Obsidian's own `Excluded files` setting, and how completely an ignored file disappears: `Full` removes it from Obsidian's index, so even a 30,000-file folder is never indexed; `Files pane` hides it from the Files pane only; `Soft` leaves it out of search, the quick switcher, link suggestions, graph, unlinked mentions and Bases, exactly where Obsidian's own `Excluded files` applies, while it stays in the Files pane and in links. The extra sources are off by default, so a fresh install changes nothing until you turn one on. [03 Exclude mode and sources](<./demo-vault/03 Exclude mode and sources.md>)
-- **Pick the features the `Soft` mode reaches** — search, graph, unlinked mentions and the rest each have a toggle, so a folder can be left out of unlinked mentions only while search and graph still find it. [03 Exclude mode and sources](<./demo-vault/03 Exclude mode and sources.md>)
-- **Remove soft-excluded files from the quick switcher and link suggestions** — Obsidian only ranks an excluded file lower in those two lists; two opt-in toggles take soft-excluded files out of them entirely, while they stay in the Files pane and in links. [03 Exclude mode and sources](<./demo-vault/03 Exclude mode and sources.md>)
-- **Soft-exclude some files while hiding others** — the `Soft patterns` setting soft-excludes its matches in every exclude mode, so `Full` mode can hide one set of files entirely while another set (scripts full of search keywords, say) stays in the Files pane and only leaves search and the rest. [03 Exclude mode and sources](<./demo-vault/03 Exclude mode and sources.md>)
-- **Exclude notes by property**, in the `Soft` mode — `visibility: gm-only` keeps a game master's notes out of search and graph without moving them. [03 Exclude mode and sources](<./demo-vault/03 Exclude mode and sources.md>)
-- **Hide folders left empty by exclusion**, cascading up through parents whose whole subtree went away. Genuinely empty folders stay visible. [04 Settings](<./demo-vault/04 Settings.md>)
-- **Switch between profiles** — named sets of patterns and settings that compose with `@import`, so `Focus` can import `Work` and add its own lines, with `!negation` working across them as in one `.gitignore`. `@import file:<path>` pastes a file's patterns the same way, so `@import file:.gitignore` places the vault's `.gitignore` anywhere in a profile, and on desktop an absolute path such as `@import file:C:/Users/me/AllVaultsIgnore` shares one ignore file between several vaults. The profiles sync with the vault; each device picks its own active one from the status bar. [05 Profiles](<./demo-vault/05 Profiles.md>)
+### Exclude with `gitignore` syntax
+
+Name a folder, an extension or a path in the plugin's settings, and Obsidian stops seeing it: the Files pane, Backlinks and search all leave it out. Global patterns sync with your vault, local patterns in `.obsidianignore` stay on one device, and your `.gitignore` and Obsidian's own `Excluded files` can feed them too.
+
+<!-- markdownlint-disable MD033 -->
+
+<a href="https://github.com/mnaoumov/obsidian-advanced-exclude/blob/HEAD/images/screenshots/screenshot-desktop-2.png"><img src="images/screenshots/screenshot-desktop-2.png" alt="One gitignore line later, the archive folder is not in the Files pane at all" width="600"></a>
+
+<!-- markdownlint-enable MD033 -->
+
+More: [Exclude a folder](https://mnaoumov.dev/obsidian-advanced-exclude/guides/exclude-a-folder/)
+
+### Whitelist instead of blacklist
+
+Ignore everything with `*` and bring back only what you want with `!` lines. Folders must be re-included with `!*/` before any `!file` rule can reach inside them, which is the trap that catches most people, and the guide walks through it.
+
+More: [Whitelist with negation](https://mnaoumov.dev/obsidian-advanced-exclude/guides/whitelist-with-negation/)
+
+### Choose how hard a file hides
+
+`Full` removes ignored files from Obsidian's index, so even a 30,000-file folder is never indexed. `Files pane` hides them from the Files pane only. `Soft` leaves them out of search, the quick switcher, link suggestions, graph and Bases, with a toggle per feature, and can also exclude notes by a property such as `visibility: gm-only`.
+
+More: [Exclude mode and sources](https://mnaoumov.dev/obsidian-advanced-exclude/guides/exclude-mode-and-sources/)
+
+### Exclude and explain from the Files pane
+
+Right-click a file, a folder or a selection and choose `Exclude`, or `Exclude everything else in this folder`, and the line is written for you and applied at once. `Why is this excluded?` names the line, the layer and the line number that decided a path, and `What is excluded now` lists every hidden path grouped by its line.
+
+More: [Exclude from the Files pane menu](https://mnaoumov.dev/obsidian-advanced-exclude/guides/exclude-from-the-files-pane-menu/)
+
+### Profiles
+
+Named sets of patterns and settings, composed with `@import`, so `Focus` can import `Work` and add its own lines. `@import file:<path>` pastes a file's patterns, even one outside the vault on desktop, and each device picks its own active profile from the status bar.
+
+More: [Profiles](https://mnaoumov.dev/obsidian-advanced-exclude/guides/profiles/)
+
+## Documentation
+
+- [Documentation](https://mnaoumov.dev/obsidian-advanced-exclude/): the demo vault as a website, one guide per feature.
+- [Settings](https://mnaoumov.dev/obsidian-advanced-exclude/guides/settings/): every option, how patterns are checked as you type, and comments in patterns.
+- [Why is this excluded](https://mnaoumov.dev/obsidian-advanced-exclude/guides/why-is-this-excluded/): explain a path, and list what is excluded now.
+- [Sync and Publish](https://github.com/mnaoumov/obsidian-advanced-exclude/blob/HEAD/docs/sync-and-publish.md): what excluding does to `Obsidian Sync` and `Obsidian Publish`, and which mode is safe with each.
+- [Working with other plugins](https://github.com/mnaoumov/obsidian-advanced-exclude/blob/HEAD/docs/working-with-other-plugins.md): how the exclusion reaches other plugins.
+- [Local storage](https://github.com/mnaoumov/obsidian-advanced-exclude/blob/HEAD/docs/local-storage.md): what the plugin keeps on each device.
+- [Debugging](https://mnaoumov.dev/obsidian-lib/guides/debugging/): debug messages for this plugin (id: `advanced-exclude`) are hidden by default.
+- [Changelog](https://github.com/mnaoumov/obsidian-advanced-exclude/blob/HEAD/CHANGELOG.md)
+- [Contributing](https://github.com/mnaoumov/obsidian-advanced-exclude/blob/HEAD/CONTRIBUTING.md)
+- [Beta versions](https://github.com/mnaoumov/obsidian-advanced-exclude/releases): install the latest beta with [BRAT](https://community.obsidian.md/plugins/obsidian42-brat), by clicking [Install via BRAT](https://intradeus.github.io/http-protocol-redirector?r=obsidian://brat?plugin=https://github.com/mnaoumov/obsidian-advanced-exclude).
 
 ## See also
 
@@ -80,32 +103,6 @@ A copy of the vault ships with every release. You can access it via any of the f
 | [`Toggle Excluded Folders`](https://community.obsidian.md/plugins/toggle-excluded-folders) | One-click toggle of native Excluded files | Broader exclusion: maintained patterns and profiles; index filtering |
 
 Last searched for similar plugins on 2026-11-23.
-
-## Installation
-
-The plugin is available in [the official Community Plugins repository](https://community.obsidian.md/plugins/advanced-exclude).
-
-### Beta versions
-
-To install the latest beta release of this plugin (regardless if it is available in [the official Community Plugins repository](https://community.obsidian.md) or not), follow these steps:
-
-1. Ensure you have the [BRAT plugin](https://community.obsidian.md/plugins/obsidian42-brat) installed and enabled.
-2. Click [Install via BRAT](https://intradeus.github.io/http-protocol-redirector?r=obsidian://brat?plugin=https://github.com/mnaoumov/obsidian-advanced-exclude).
-3. An Obsidian pop-up window should appear. In the window, click the `Add plugin` button once and wait a few seconds for the plugin to install.
-
-## Debugging
-
-By default, debug messages for this plugin (id: `advanced-exclude`) are hidden.
-
-If you need to enable them, refer to the [documentation](https://mnaoumov.dev/obsidian-lib/guides/debugging/).
-
-## Changelog
-
-All notable changes to this project will be documented in the [CHANGELOG](./CHANGELOG.md).
-
-## Contributing
-
-Contributions are welcome — see [CONTRIBUTING](./CONTRIBUTING.md) to get set up.
 
 ## Support
 

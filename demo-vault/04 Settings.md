@@ -10,6 +10,10 @@ Open **Settings -> Community plugins -> `Advanced Exclude`** to configure the pl
 - `excludeMenuLayer`
   - where the Files pane menu's **Exclude** items write their lines: `Global` (the default) for `ignorePatterns`, `Local` for `.obsidianignore`. This is the **Files pane menu writes to** dropdown. See [06 Exclude from the Files pane menu](<./06 Exclude from the Files pane menu.md>).
 
+A line starting with `#` is a comment, as in `.gitignore`; write `\#` for a pattern that really starts with `#`.
+
+Every pattern box checks its lines as you type, and lists under it the lines that match nothing (an unclosed `[`, a lone `\` at the end, a `./` path) in red, and the lines that probably mean something else (a `\` between folders, a trailing space, a regular expression copied from Obsidian's **Excluded files**) in amber. Nothing is blocked: every line is still saved and applied. When `.obsidianignore` is edited outside Obsidian and gains an error, a notice names the line when you come back.
+
 ## Sources
 
 - `shouldIncludeGitIgnorePatterns`
