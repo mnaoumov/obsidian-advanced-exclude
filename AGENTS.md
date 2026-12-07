@@ -35,6 +35,8 @@ Built on `@mnaoumov/obsidian-lib` with tooling from `@mnaoumov/obsidian-dev-tool
 | Unit tests        | `npm test`                 |
 | Coverage          | `npm run test:coverage`    |
 | Integration tests | `npm run test:integration` |
+| Demo films        | `npm run capture:films`    |
+| Docs site build   | `npm run docs:build`       |
 | Branch gate       | `npm run gate`             |
 | Commit (wizard)   | `npm run commit`           |
 
