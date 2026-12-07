@@ -1,10 +1,6 @@
-import type {
-  App,
-  MetadataCache
-} from 'obsidian';
+import type { App } from 'obsidian';
 
 import { MonkeyAroundComponent } from '@mnaoumov/obsidian-lib/components/monkey-around-component';
-import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 
 import type { ManualIndexHider } from '../index-projection/manual-index-hider.ts';
 
@@ -14,13 +10,6 @@ import type { ManualIndexHider } from '../index-projection/manual-index-hider.ts
 export interface MetadataCacheSaveFileCachePatchComponentConstructorParams {
   readonly app: App;
   readonly manualIndexHider: ManualIndexHider;
-}
-
-type FileCacheValue = MetadataCache['fileCache'][string];
-
-interface MetadataCacheWithSaveFileCache {
-  // eslint-disable-next-line typescript-dev-toolkit/no-undefined-return-type -- Mirrors Obsidian's internal `MetadataCache.saveFileCache`.
-  readonly saveFileCache: (path: string, fileCache: FileCacheValue | null) => Promise<void> | undefined;
 }
 
 /**
@@ -46,12 +35,16 @@ export class MetadataCacheSaveFileCachePatchComponent extends MonkeyAroundCompon
   public override onload(): void {
     super.onload();
     this.registerMethodPatch({
-      $object: castTo<MetadataCacheWithSaveFileCache>(this.app.metadataCache),
+      $object: this.app.metadataCache,
       methodName: 'saveFileCache',
       patchHandler: ({
         fallback,
         originalArguments: [path, fileCache]
-      }) => (this.manualIndexHider.captureFileCache(path, fileCache) ? undefined : fallback())
+      }) => {
+        if (!this.manualIndexHider.captureFileCache(path, fileCache)) {
+          fallback();
+        }
+      }
     });
   }
 }
