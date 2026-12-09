@@ -52,7 +52,7 @@ More: [Whitelist with negation](https://mnaoumov.dev/obsidian-advanced-exclude/g
 
 ### Choose how hard a file hides
 
-`Full` removes ignored files from Obsidian's index, so even a 30,000-file folder is never indexed. `Files pane` hides them from the Files pane only. `Soft` leaves them out of search, the quick switcher, link suggestions, graph and Bases, with a toggle per feature, and can also exclude notes by a property such as `visibility: gm-only`.
+`Full` removes ignored files from Obsidian's index, so even a 30,000-file folder is never indexed. `Files pane` hides them from the Files pane only. `Soft` leaves them out of search, the quick switcher, link suggestions, graph and Bases, with a toggle per feature, and can also exclude notes by their properties (the YAML frontmatter at the top of the note), such as `visibility: gm-only`.
 
 More: [Exclude mode and sources](https://mnaoumov.dev/obsidian-advanced-exclude/guides/exclude-mode-and-sources/)
 
@@ -87,7 +87,7 @@ More: [Profiles](https://mnaoumov.dev/obsidian-advanced-exclude/guides/profiles/
 
 | Plugin | Features | How `Advanced Exclude` differs |
 | --- | --- | --- |
-| [`Discrete`](https://community.obsidian.md/plugins/discrete) | Files pane filtering by frontmatter; comparison operators; AND/OR; show-only mode | Covers part of the same goal: property rules in the `Soft` mode only, by value; adds pattern-based index exclusion |
+| [`Discrete`](https://community.obsidian.md/plugins/discrete) | Files pane filtering by properties; comparison operators; AND/OR; show-only mode | Covers part of the same goal: property rules in the `Soft` mode only, by value; adds pattern-based index exclusion |
 | [`Explorer Hider`](https://community.obsidian.md/plugins/explorer-hider) | Explorer and bookmark hiding through CSS; context-menu selection | Broader exclusion: index filtering rather than CSS alone |
 | [`File Explorer++`](https://community.obsidian.md/plugins/file-explorer-plus) | Explorer hiding and pinning; wildcard and regex filters | Broader exclusion: can remove files from the index; no pinning |
 | [`File Hider`](https://community.obsidian.md/plugins/OA-file-hider) | Explorer context-menu hiding; visibility toggle command | Broader exclusion: pattern-based index filtering |
