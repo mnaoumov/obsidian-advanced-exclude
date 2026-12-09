@@ -20,6 +20,7 @@ import { FileTreeComponent } from './file-tree-component.ts';
 
 interface MockFileExplorerView {
   readonly fileItems: FileExplorerView['fileItems'];
+  readonly getViewType: () => string;
   readonly onCreate: ReturnType<typeof vi.fn>;
   readonly onDelete: ReturnType<typeof vi.fn>;
   // eslint-disable-next-line typescript-dev-toolkit/readonly-interface-members -- The test replaces this mock member while exercising state changes.
@@ -28,6 +29,7 @@ interface MockFileExplorerView {
 }
 
 interface MockLeaf {
+  readonly isDeferred: boolean;
   readonly view: object;
 }
 
@@ -43,6 +45,7 @@ interface SetupResult {
 function createMockFileExplorerView(overrides: Partial<MockFileExplorerView> = {}): MockFileExplorerView {
   return {
     fileItems: {},
+    getViewType: (): string => 'file-explorer',
     onCreate: vi.fn(),
     onDelete: vi.fn(),
     requestSort: castTo<FileExplorerView['requestSort']>(vi.fn()),
@@ -51,14 +54,22 @@ function createMockFileExplorerView(overrides: Partial<MockFileExplorerView> = {
   };
 }
 
+// A deferred leaf holds a placeholder view, modelled here as a view with no `fileItems`.
+function createMockLeaf(view: object): MockLeaf {
+  return { isDeferred: !('fileItems' in view), view };
+}
+
 function setup(fileExplorerView?: object): SetupResult {
-  const leaves: MockLeaf[] = fileExplorerView ? [{ view: fileExplorerView }] : [];
+  const leaves: MockLeaf[] = fileExplorerView ? [createMockLeaf(fileExplorerView)] : [];
   let layoutChangeCallback: (() => void) | undefined;
   let layoutReadyCallback: (() => void) | undefined;
 
   const app = strictProxy<App>({
     vault: {
       getAbstractFileByPath: vi.fn().mockReturnValue(null)
+    },
+    viewRegistry: {
+      getViewCreatorByType: castTo<App['viewRegistry']['getViewCreatorByType']>(vi.fn().mockReturnValue(vi.fn()))
     },
     workspace: {
       getLeavesOfType: castTo<App['workspace']['getLeavesOfType']>(vi.fn(() => leaves)),
@@ -167,7 +178,7 @@ describe('FileTreeComponent', () => {
       fireLayoutChange();
       expect(onFileExplorerViewBuilt).not.toHaveBeenCalled();
 
-      leaves[0] = { view: createMockFileExplorerView() };
+      leaves[0] = createMockLeaf(createMockFileExplorerView());
       fireLayoutChange();
       fireLayoutChange();
       expect(onFileExplorerViewBuilt).toHaveBeenCalledTimes(1);
@@ -178,7 +189,7 @@ describe('FileTreeComponent', () => {
       component.load();
       fireLayoutReady();
 
-      leaves[0] = { view: createMockFileExplorerView() };
+      leaves[0] = createMockLeaf(createMockFileExplorerView());
       fireLayoutChange();
       expect(onFileExplorerViewBuilt).toHaveBeenCalledTimes(1);
     });

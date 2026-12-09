@@ -3,6 +3,7 @@ import type { FileExplorerView } from '@obsidian-typings/obsidian-public-latest'
 import { CallbackLayoutReadyComponent } from '@mnaoumov/obsidian-lib/components/layout-ready-component';
 import { MonkeyAroundComponent } from '@mnaoumov/obsidian-lib/components/monkey-around-component';
 import { isFolder as isFolderFunction } from '@mnaoumov/obsidian-lib/file-system';
+import { getLoadedViewOfType } from '@mnaoumov/obsidian-lib/view-of-type';
 import { getPrototypeOf } from '@mnaoumov/typescript-lib/object-utils';
 import { ViewType } from '@obsidian-typings/obsidian-public-latest/implementations';
 import {
@@ -54,8 +55,7 @@ export class FileExplorerViewOnCreatePatchComponent extends MonkeyAroundComponen
   }
 
   private getFileExplorerView(): FileExplorerView | null {
-    const view = this.app.workspace.getLeavesOfType(ViewType.FileExplorer)[0]?.view;
-    return view && 'fileItems' in view ? view : null;
+    return getLoadedViewOfType(this.app, ViewType.FileExplorer);
   }
 
   private onCreate(originalFunction: OnCreateFunction, view: FileExplorerView, file: TAbstractFile): void {
