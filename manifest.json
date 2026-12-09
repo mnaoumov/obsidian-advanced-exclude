@@ -1,7 +1,7 @@
 {
   "author": "mnaoumov",
   "authorUrl": "https://github.com/mnaoumov/",
-  "description": "Enhances the Excluded files setting bringing gitignore syntax.",
+  "description": "Hides the files you choose everywhere in the app, picked with gitignore patterns, where the built-in Excluded files setting only dims them.",
   "fundingUrl": "https://www.buymeacoffee.com/mnaoumov",
   "id": "advanced-exclude",
   "isDesktopOnly": false,
