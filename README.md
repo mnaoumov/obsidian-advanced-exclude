@@ -2,7 +2,7 @@
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mnaoumov) [![GitHub release](https://img.shields.io/github/v/release/mnaoumov/obsidian-advanced-exclude)](https://github.com/mnaoumov/obsidian-advanced-exclude/releases) [![Obsidian downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fobsidianmd%2Fobsidian-releases%2Fmaster%2Fcommunity-plugin-stats.json&query=%24%5B%27advanced-exclude%27%5D.downloads&label=Obsidian%20downloads)](https://community.obsidian.md/plugins/advanced-exclude) [![Minimum Obsidian version](https://img.shields.io/github/manifest-json/minAppVersion/mnaoumov/obsidian-advanced-exclude?label=Obsidian)](https://github.com/mnaoumov/obsidian-advanced-exclude/blob/main/manifest.json) [![Coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/mnaoumov/obsidian-advanced-exclude)
 
-Makes the files you choose disappear from Obsidian, picked with `gitignore` patterns, where the built-in `Excluded files` setting only dims them.
+Hides the files you choose everywhere in the app, picked with `gitignore` patterns, where the built-in `Excluded files` setting only dims them.
 
 <!-- markdownlint-disable MD033 -->
 
