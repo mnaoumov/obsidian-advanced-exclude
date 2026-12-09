@@ -126,6 +126,7 @@ export class Plugin extends PluginBase {
 
     this.addChild(
       new PluginSettingsTabComponent({
+        gitHubRepo: 'mnaoumov/obsidian-advanced-exclude',
         plugin: this,
         pluginSettingsTab
       })
