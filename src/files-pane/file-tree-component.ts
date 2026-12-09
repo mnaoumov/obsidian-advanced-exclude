@@ -3,6 +3,7 @@ import type { App } from 'obsidian';
 
 import { ComponentEx } from '@mnaoumov/obsidian-lib/components/component-ex';
 import { CallbackLayoutReadyComponent } from '@mnaoumov/obsidian-lib/components/layout-ready-component';
+import { getLoadedViewOfType } from '@mnaoumov/obsidian-lib/view-of-type';
 import { noop } from '@mnaoumov/typescript-lib/function';
 import { ViewType } from '@obsidian-typings/obsidian-public-latest/implementations';
 
@@ -115,8 +116,7 @@ export class FileTreeComponent extends ComponentEx {
   }
 
   private getFileExplorerView(): FileExplorerView | null {
-    const view = this.app.workspace.getLeavesOfType(ViewType.FileExplorer)[0]?.view;
-    return view && 'fileItems' in view ? view : null;
+    return getLoadedViewOfType(this.app, ViewType.FileExplorer);
   }
 
   private onLayoutChange(): void {

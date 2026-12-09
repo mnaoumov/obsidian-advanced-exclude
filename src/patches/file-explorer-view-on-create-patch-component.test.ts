@@ -1,7 +1,11 @@
-import type { TAbstractFile } from 'obsidian';
+import type {
+  WorkspaceLeaf as ObsidianWorkspaceLeaf,
+  TAbstractFile
+} from 'obsidian';
 
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
+import { ViewType } from '@obsidian-typings/obsidian-public-latest/implementations';
 import {
   View,
   Workspace
@@ -36,7 +40,7 @@ class MockFileExplorerView extends View {
   }
 
   public override getViewType(): string {
-    return 'MockFileExplorerView';
+    return ViewType.FileExplorer;
   }
 
   public onCreate(_file: TAbstractFile): void {
@@ -61,6 +65,8 @@ describe('FileExplorerViewOnCreatePatchComponent', () => {
     app = App.createConfigured__();
     triggerWorkspaceLayoutReady = undefined;
     app.asOriginalType__().workspace.getLeavesOfType = vi.fn().mockReturnValue([]);
+    // The core file explorer is registered, so a loaded leaf of its type holds the real view.
+    app.asOriginalType__().viewRegistry.getViewCreatorByType = vi.fn().mockReturnValue(vi.fn());
     app.asOriginalType__().workspace.onLayoutReady = vi.fn((callback: () => void) => {
       triggerWorkspaceLayoutReady = callback;
     });
@@ -100,8 +106,9 @@ describe('FileExplorerViewOnCreatePatchComponent', () => {
   }
 
   function useFileExplorerView(view: View): void {
+    // A deferred leaf holds a placeholder view, modelled here as a view that is not a `MockFileExplorerView`.
     vi.mocked(app.asOriginalType__().workspace.getLeavesOfType).mockReturnValue(
-      castTo<ReturnType<Workspace['getLeavesOfType']>>([strictProxy<WorkspaceLeaf>({ view })])
+      castTo<ReturnType<Workspace['getLeavesOfType']>>([strictProxy<ObsidianWorkspaceLeaf>({ isDeferred: !(view instanceof MockFileExplorerView), view })])
     );
   }
 
