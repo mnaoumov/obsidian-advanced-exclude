@@ -25,8 +25,7 @@ const VISIBLE_NOTE = 'show-all-file-types/visible.md';
 afterEach(async () => {
   await evalInObsidian({
     async callback({ app, FOLDER: folder, PLUGIN_ID: pluginId, SETTLE_DELAY_IN_MS: settleDelay }) {
-      // Back to the default settings, Obsidian's default `Show all file types` and an empty ignore file.
-      app.vault.setConfig('showUnsupportedFiles', false);
+      // Back to the default settings and an empty ignore file. The test restores `Show all file types` itself.
       const dataPath = `${app.vault.configDir}/plugins/${pluginId}/data.json`;
       await app.plugins.disablePluginAndSave(pluginId);
       try {
@@ -61,6 +60,7 @@ describe('`Show all file types` does not bring ignored files back (discussion #9
         FOLDER: folder,
         IGNORED_IMAGE_FILE: ignoredImageFile,
         IGNORED_UNSUPPORTED_FILE: ignoredUnsupportedFile,
+        lib: { useVaultConfig },
         PLUGIN_ID: pluginId,
         SETTLE_DELAY_IN_MS: settleDelay,
         VISIBLE_NOTE: visibleNote,
@@ -94,32 +94,38 @@ describe('`Show all file types` does not bring ignored files back (discussion #9
           await app.workspace.getLeftLeaf(false)?.setViewState({ type: 'file-explorer' });
         }
 
-        app.vault.setConfig('showUnsupportedFiles', false);
-        await app.vault.adapter.mkdir(folder);
-        await app.vault.adapter.write(ignoredUnsupportedFile, 'ignored');
-        await app.vault.adapter.write(ignoredImageFile, 'ignored');
-        await app.vault.adapter.write(visibleUnsupportedFile, 'visible');
-        await app.vault.adapter.write(visibleNote, 'visible');
-        await sleep(settleDelay);
+        // Each `useVaultConfig` restores the override installed before it, so the last one puts back the value
+        // the vault was found with, and a late `vault.reloadConfig` cannot undo a value mid-test.
+        let override = await useVaultConfig({ values: { showUnsupportedFiles: false } });
+        try {
+          await app.vault.adapter.mkdir(folder);
+          await app.vault.adapter.write(ignoredUnsupportedFile, 'ignored');
+          await app.vault.adapter.write(ignoredImageFile, 'ignored');
+          await app.vault.adapter.write(visibleUnsupportedFile, 'visible');
+          await app.vault.adapter.write(visibleNote, 'visible');
+          await sleep(settleDelay);
 
-        await app.plugins.disablePluginAndSave(pluginId);
-        await app.vault.adapter.write(
-          `${app.vault.configDir}/plugins/${pluginId}/data.json`,
-          JSON.stringify({ excludeMode: mode, ignorePatterns: '*.xyz\n*.png\n' })
-        );
-        await app.plugins.enablePluginAndSave(pluginId);
-        await sleep(settleDelay);
-        const before = snapshot();
+          await app.plugins.disablePluginAndSave(pluginId);
+          await app.vault.adapter.write(
+            `${app.vault.configDir}/plugins/${pluginId}/data.json`,
+            JSON.stringify({ excludeMode: mode, ignorePatterns: '*.xyz\n*.png\n' })
+          );
+          await app.plugins.enablePluginAndSave(pluginId);
+          await sleep(settleDelay);
+          const before = snapshot();
 
-        app.vault.setConfig('showUnsupportedFiles', true);
-        await sleep(settleDelay);
-        const shown = snapshot();
+          override = await useVaultConfig({ values: { showUnsupportedFiles: true } });
+          await sleep(settleDelay);
+          const shown = snapshot();
 
-        app.vault.setConfig('showUnsupportedFiles', false);
-        await sleep(settleDelay);
-        const after = snapshot();
+          override = await useVaultConfig({ values: { showUnsupportedFiles: false } });
+          await sleep(settleDelay);
+          const after = snapshot();
 
-        return { after, before, shown };
+          return { after, before, shown };
+        } finally {
+          await override.restore();
+        }
       },
       input: {
         EXCLUDE_MODE: excludeMode,

@@ -79,7 +79,7 @@ beforeAll(async () => {
   await vault.syncToDevice();
 
   await evalInObsidian({
-    async callback({ app, fontSizeInPixels, ignoreRules, lib: { waitUntil }, pluginId }) {
+    async callback({ app, fontSizeInPixels, ignoreRules, lib: { useVaultConfig, waitUntil }, pluginId }) {
       // A closure runs inside ONE Appium execute/sync call, which WebDriver caps
       // around 30s, so every wait in here stays comfortably under it.
       const SETTLE_TIMEOUT_IN_MILLISECONDS = 15_000;
@@ -93,7 +93,9 @@ beforeAll(async () => {
 
       app.changeTheme('obsidian');
 
-      app.vault.setConfig('baseFontSize', fontSizeInPixels);
+      // Never restored: each run takes one frame in a fresh vault, and the held `vault.reloadConfig` keeps a
+      // late reload from undoing the font size before the shot.
+      await useVaultConfig({ values: { baseFontSize: fontSizeInPixels } });
       app.updateFontSize();
 
       // The file explorer IS the subject here, so it is the one thing that must
