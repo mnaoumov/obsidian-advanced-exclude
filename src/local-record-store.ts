@@ -41,7 +41,7 @@ export class LocalRecordStore {
   public async close(): Promise<void> {
     this.isClosed = true;
     await this.tail;
-    const store = await this.openPromise?.catch(() => undefined);
+    const store = await this.openPromise;
     store?.close();
   }
 
@@ -94,7 +94,14 @@ export class LocalRecordStore {
 
   private async open(): Promise<LocalDataStore> {
     this.openPromise ??= this.importRecords();
-    return await this.openPromise;
+    try {
+      return await this.openPromise;
+    } catch (error) {
+      // A failed opening is not kept, so the next operation opens again rather than failing for the whole session. The
+      // lock in `run` lets one operation in at a time, so no other one has started an opening meanwhile.
+      this.openPromise = null;
+      throw error;
+    }
   }
 
   private async run<T>(action: (store: LocalDataStore) => Promise<T>): Promise<T> {
