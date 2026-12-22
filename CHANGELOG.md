@@ -48,7 +48,7 @@ This release has 1 new feature. 2 maintenance commits (tests, build, CI, refacto
 
 ### New
 
-- Soft mode to just some patterns (#19)
+- Soft mode to just some patterns ([#19](https://github.com/mnaoumov/obsidian-advanced-exclude/issues/19))
 
 ## 5.1.1
 
@@ -64,7 +64,7 @@ This release has 1 new feature and 3 documentation changes. 5 maintenance commit
 
 ### New
 
-- \[FR\] Allow @import file: to take an absolute path outside the vault on desktop (#18)
+- \[FR\] Allow @import file: to take an absolute path outside the vault on desktop ([#18](https://github.com/mnaoumov/obsidian-advanced-exclude/issues/18))
 
 ### Documentation
 
@@ -204,7 +204,7 @@ This release has 1 fix.
 
 ### Fixed
 
-- \[BUG\] data.json is emptied then filled with default settings every reload after "include .gitignore patterns" is disabled. (#14)
+- \[BUG\] data.json is emptied then filled with default settings every reload after "include .gitignore patterns" is disabled. ([#14](https://github.com/mnaoumov/obsidian-advanced-exclude/issues/14))
 
 ## 4.0.1
 
@@ -295,7 +295,7 @@ This release has 1 fix.
 
 ### Fixed
 
-- \[FR\] Add option to hide empty directories (#11)
+- \[FR\] Add option to hide empty directories ([#11](https://github.com/mnaoumov/obsidian-advanced-exclude/issues/11))
 
 ## 3.1.5
 
@@ -326,7 +326,7 @@ This release has 1 fix.
 
 ### Fixed
 
-- \[BUG\] Negation doesn't seem to work in .obsidianignore (#8)
+- \[BUG\] Negation doesn't seem to work in .obsidianignore ([#8](https://github.com/mnaoumov/obsidian-advanced-exclude/issues/8))
 
 ## 3.1.1
 
