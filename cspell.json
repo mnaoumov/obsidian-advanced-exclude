@@ -16,6 +16,7 @@
     "czrc",
     "dblclick",
     "desync",
+    "domutils",
     "edgedriver",
     "FEFF",
     "frontmatter",
@@ -54,6 +55,9 @@
     "wildmatch",
     "xdigit",
     "yieldable"
+  ],
+  "ignoreRegExpList": [
+    "/GHSA(-[0-9a-z]{4}){3}/g"
   ],
   "ignoreWords": [],
   "import": [],
