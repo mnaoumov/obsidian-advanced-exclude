@@ -108,6 +108,16 @@ describe('LocalRecordStore', () => {
     await retry.close();
   });
 
+  it('opens again for the next operation after the opening failed', async () => {
+    const importLegacy = vi.fn<() => Promise<[string, unknown][]>>().mockRejectedValueOnce(new Error('read failed')).mockResolvedValue([['a', 1]]);
+    const store = new LocalRecordStore({ factory: new IDBFactory(), importLegacy, storeId: 'reopen', vaultId: 'v' });
+    await expect(store.get('a')).rejects.toThrow('read failed');
+    expect(await store.get('a')).toBe(1);
+    expect(await store.get('a')).toBe(1);
+    expect(importLegacy).toHaveBeenCalledTimes(2);
+    await store.close();
+  });
+
   it('drains accepted writes during open before closing and isolates vaults and stores', async () => {
     const close = vi.spyOn(LocalDataStore.prototype, 'close');
     const factory = new IDBFactory();
