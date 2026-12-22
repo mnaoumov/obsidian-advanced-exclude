@@ -1,6 +1,12 @@
 # Start here
 
-Welcome to the [Advanced Exclude](https://github.com/mnaoumov/obsidian-advanced-exclude/) demo vault. Obsidian's built-in **Files and links > Excluded files** setting only dims files in searches - they still show up in the Files pane, Backlinks, Graph, and more. `Advanced Exclude` goes further: it makes Obsidian behave as if the ignored files do not exist at all, and it lets you choose them with full [`gitignore`](https://git-scm.com/docs/gitignore) syntax (patterns, wildcards, and negations).
+%% docs-site: vault-only %%
+
+Welcome to the [Advanced Exclude](https://github.com/mnaoumov/obsidian-advanced-exclude/) demo vault.
+
+%% docs-site: end %%
+
+Obsidian's built-in **Files and links > Excluded files** setting only dims files in searches - they still show up in the Files pane, Backlinks, Graph, and more. `Advanced Exclude` goes further: it makes Obsidian behave as if the ignored files do not exist at all, and it lets you choose them with full [`gitignore`](https://git-scm.com/docs/gitignore) syntax (patterns, wildcards, and negations).
 
 > [!WARNING]
 >
