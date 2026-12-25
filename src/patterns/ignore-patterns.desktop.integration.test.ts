@@ -402,7 +402,8 @@ describe('Ignore patterns — .obsidianignore, the local patterns', () => {
           settings.ignorePatterns = 'alpha.md\nbeta.md\n';
         });
         // A 4.x file: CRLF line endings, and a byte order mark some Windows editors write.
-        await app.vault.adapter.write('.obsidianignore', '\u{FEFF}secret-*\r\n!beta.md\r\n');
+        const byteOrderMark = '\u{FEFF}';
+        await app.vault.adapter.write('.obsidianignore', `${byteOrderMark}secret-*\r\n!beta.md\r\n`);
         await app.plugins.disablePluginAndSave(pluginId);
         await app.plugins.enablePluginAndSave(pluginId);
         await sleep(settleDelay);

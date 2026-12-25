@@ -51,6 +51,8 @@ import {
 } from './ignore-patterns-component.ts';
 import { LOCAL_PATTERNS_HEADER } from './local-patterns.ts';
 
+const BYTE_ORDER_MARK = '\u{FEFF}';
+
 /**
  * The chunked-flush cases judge 2,500 paths to fill more than one flush transaction. That takes
  * ~30 ms alone and ~200 ms under coverage, but timed out at vitest's 5 s default in a full gate on a
@@ -1554,7 +1556,7 @@ describe('IgnorePatternsComponent', () => {
       await component.loadWithPromises();
       expect(component.getLocalPatternsText()).toBe(LOCAL_PATTERNS_HEADER);
 
-      vi.mocked(readIfExists).mockResolvedValueOnce('\u{FEFF}# mine\r\nlocal/\r\n');
+      vi.mocked(readIfExists).mockResolvedValueOnce(`${BYTE_ORDER_MARK}# mine\r\nlocal/\r\n`);
       await component.handleDeletedOrDotFile('.obsidianignore');
       expect(component.getLocalPatternsText()).toBe('# mine\nlocal/\n');
     });
