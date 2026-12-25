@@ -10,6 +10,8 @@ import {
   normalizeLocalPatterns
 } from './local-patterns.ts';
 
+const BYTE_ORDER_MARK = '\u{FEFF}';
+
 describe('normalizeLocalPatterns', () => {
   it('should keep LF content as it is', () => {
     expect(normalizeLocalPatterns('a/\nb/\n')).toBe('a/\nb/\n');
@@ -24,7 +26,7 @@ describe('normalizeLocalPatterns', () => {
   });
 
   it('should strip a byte order mark', () => {
-    expect(normalizeLocalPatterns('\u{FEFF}a/\r\n')).toBe('a/\n');
+    expect(normalizeLocalPatterns(`${BYTE_ORDER_MARK}a/\r\n`)).toBe('a/\n');
   });
 });
 
@@ -43,7 +45,7 @@ describe('formatLocalPatternsFile', () => {
   });
 
   it('should keep a byte order mark the file has', () => {
-    expect(formatLocalPatternsFile({ existingContent: '\u{FEFF}old/\r\n', isWindows: false, text: 'a/\n' })).toBe('\u{FEFF}a/\r\n');
+    expect(formatLocalPatternsFile({ existingContent: `${BYTE_ORDER_MARK}old/\r\n`, isWindows: false, text: 'a/\n' })).toBe(`${BYTE_ORDER_MARK}a/\r\n`);
   });
 
   it('should normalize line endings the edited text already carries', () => {

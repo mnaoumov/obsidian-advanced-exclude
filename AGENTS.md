@@ -46,9 +46,9 @@ Built on `@mnaoumov/obsidian-lib` with tooling from `@mnaoumov/obsidian-dev-tool
   - `eslint.config.mts` → `scripts/eslint-config.ts`
   - `commitlint.config.ts` → `scripts/commitlint-config.ts`
   - `vitest.config.ts` → `scripts/vitest-config.ts`
-  - `.markdownlint-cli2.mjs` → `scripts/markdownlint-cli2-config.ts` (via `jiti`)
-  - `.nano-staged.mjs` → `scripts/nano-staged-config.ts` (via `jiti`)
-- **`scripts/`** — all `npm` script entry points (`jiti scripts/<name>.ts`)
+  - `.markdownlint-cli2.mjs` → `scripts/markdownlint-cli2-config.ts`
+  - `.nano-staged.mjs` → `scripts/nano-staged-config.ts`
+- **`scripts/`** — all `npm` script entry points (`node scripts/<name>.ts`)
 - **`src/`** — plugin source:
   - `main.ts` — Obsidian entry point (default export of `Plugin`)
   - `plugin.ts` — `Plugin` class, wires up child components. Obsidian registers an instance before it awaits `load()`, so an update or a quick disable/enable can unload it mid-`onloadImpl`; `@mnaoumov/obsidian-lib` 11 makes that load end quietly instead of reporting `Plugin failure`. Guard: `src/plugin-reload-race.desktop.integration.test.ts`, red on `obsidian-lib` 10.5
