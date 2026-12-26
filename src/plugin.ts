@@ -98,6 +98,7 @@ export class Plugin extends PluginBase {
         deleteFromFilesPane: fileTreeComponent.deleteFromFilesPane.bind(fileTreeComponent),
         ignorePatternsComponent,
         manualIndexHider,
+        pluginNoticeComponent: this.pluginNoticeComponent,
         pluginSettingsComponent,
         suspendFilesPaneSort: fileTreeComponent.suspendSort.bind(fileTreeComponent),
         updateProgressNotice,
