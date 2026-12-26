@@ -57,7 +57,7 @@
     "typescript": "6.0.3"
   },
   "dependencies": {
-    "@mnaoumov/obsidian-lib": "^13.2.0",
+    "@mnaoumov/obsidian-lib": "^15.1.0",
     "@mnaoumov/typescript-lib": "^4.2.0"
   },
   "devEngines": {
@@ -71,7 +71,7 @@
     "@astrojs/markdown-satteri": "^0.4.10",
     "@astrojs/starlight": "^0.43.2",
     "@commitlint/cli": "^21.3.0",
-    "@mnaoumov/obsidian-dev-toolkit": "^19.1.0",
+    "@mnaoumov/obsidian-dev-toolkit": "^19.3.0",
     "@mnaoumov/typescript-dev-toolkit": "^16.1.0",
     "@mnaoumov/typescript-test-toolkit": "^1.2.0",
     "@obsidian-typings/obsidian-public-latest": "^6.66.0",
@@ -90,10 +90,10 @@
     "jsdom": "^31.0.1",
     "nano-staged": "^1.0.2",
     "obsidian": "^1.16.0",
-    "obsidian-integration-testing": "^18.4.0",
+    "obsidian-integration-testing": "^19.0.0",
     "obsidian-test-mocks": "^8.2.0",
     "satori": "^0.64.3",
-    "satteri": "^0.11.7",
+    "satteri": "~0.11.7",
     "sharp": "^0.35.6",
     "vitest": "^5.1.2"
   },
