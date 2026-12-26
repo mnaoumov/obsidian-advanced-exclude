@@ -1,10 +1,11 @@
+import type { PluginNoticeComponent } from '@mnaoumov/obsidian-lib/components/plugin-notice-component';
 import type { DataAdapterEx } from '@obsidian-typings/obsidian-public-latest';
 import type { App } from 'obsidian';
 
 import { ComponentEx } from '@mnaoumov/obsidian-lib/components/component-ex';
 import { CallbackLayoutReadyComponent } from '@mnaoumov/obsidian-lib/components/layout-ready-component';
+import { CallbackMetadataCacheReadyComponent } from '@mnaoumov/obsidian-lib/components/metadata-cache-ready-component';
 import { isFolder } from '@mnaoumov/obsidian-lib/file-system';
-import { ensureMetadataCacheReady } from '@mnaoumov/obsidian-lib/metadata-cache';
 import { requestAnimationFrameAsync } from '@mnaoumov/typescript-lib/async';
 import { noop } from '@mnaoumov/typescript-lib/function';
 import { getDataAdapterEx } from '@obsidian-typings/obsidian-public-latest/implementations';
@@ -70,6 +71,7 @@ interface IndexProjectionComponentConstructorParams {
   readonly deleteFromFilesPane: (this: void, normalizedPath: string) => void;
   readonly ignorePatternsComponent: IgnorePatternsComponent;
   readonly manualIndexHider: ManualIndexHider;
+  readonly pluginNoticeComponent: PluginNoticeComponent;
   readonly pluginSettingsComponent: PluginSettingsComponent;
   /**
    * Holds back the file explorer's whole-tree re-sort until the returned function runs.
@@ -136,6 +138,7 @@ export class IndexProjectionComponent extends ComponentEx {
   // visibility ahead of Obsidian (the recompute mutated the model but the apply was
   // skipped), so the next update must do a full reconcile instead of a stale delta.
   private needsFullProjection = false;
+  private readonly pluginNoticeComponent: PluginNoticeComponent;
   private readonly pluginSettingsComponent: PluginSettingsComponent;
   private resumeBulkIndexUpdate: () => void = noop;
   private readonly suspendFilesPaneSort: () => () => void;
@@ -164,6 +167,7 @@ export class IndexProjectionComponent extends ComponentEx {
     super();
     this.app = params.app;
     this.ignorePatternsComponent = params.ignorePatternsComponent;
+    this.pluginNoticeComponent = params.pluginNoticeComponent;
     this.pluginSettingsComponent = params.pluginSettingsComponent;
     this.vaultLoadPatch = params.vaultLoadPatch;
     this.vaultPathStore = params.vaultPathStore;
@@ -259,7 +263,7 @@ export class IndexProjectionComponent extends ComponentEx {
     return this.vaultModel;
   }
 
-  public async onLayoutReady(): Promise<void> {
+  public onLayoutReady(): void {
     // At startup the load-time projection runs before Obsidian builds the file explorer, so
     // its `FilesPane` hides all no-op'd and the explorer then lists every loaded file (#13).
     this.reapplyToFilesPane();
@@ -273,9 +277,14 @@ export class IndexProjectionComponent extends ComponentEx {
     }
 
     // The vault loaded before the plugin did, so the load-time projection may have seen it
-    // half-indexed; project once more on the settled vault.
-    await ensureMetadataCacheReady(this.app);
-    await this.update();
+    // half-indexed; project once more on the settled vault. Soft mode hides nothing here, so the
+    // user has nothing to wait for and gets no notice.
+    this.addChild(
+      new CallbackMetadataCacheReadyComponent(this.app, this.update.bind(this), {
+        pluginNoticeComponent: this.pluginNoticeComponent,
+        shouldShowIndexingNotice: (): boolean => this.excludeMode !== ExcludeMode.Soft
+      })
+    );
   }
 
   public override async onloadAsync(): Promise<void> {

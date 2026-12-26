@@ -1,4 +1,8 @@
 import type {
+  PluginNoticeComponent,
+  PluginNoticeComponentDelayedNotice
+} from '@mnaoumov/obsidian-lib/components/plugin-notice-component';
+import type {
   BacklinkView,
   DataAdapterEx,
   GraphView,
@@ -150,6 +154,7 @@ interface SetupResult {
   readonly resumeFolderListings: Mock<() => void>;
   readonly resumeRelatedLinksUpdates: Mock<() => void>;
   readonly save: ReturnType<typeof vi.fn>;
+  readonly showNoticeAfterDelay: Mock<PluginNoticeComponent['showNoticeAfterDelay']>;
   readonly suspendFilesPaneSort: Mock<() => () => void>;
 }
 
@@ -204,6 +209,7 @@ function setup(params: SetupParams): SetupResult {
   const flagByPath = new Map(entries.map((entry) => [entry.path, entry.isFolderFlag]));
   isFolderMock.mockImplementation((file) => flagByPath.get((file as TAbstractFile).path) ?? false);
 
+  let isWorkspaceLayoutReady = false;
   let workspaceLayoutReadyCallback: (() => void) | undefined;
   let workspaceQuitCallback: (() => void) | undefined;
   const app = strictProxy<App>({
@@ -224,6 +230,11 @@ function setup(params: SetupParams): SetupResult {
         return castTo<EventRef>({});
       })),
       onLayoutReady: vi.fn((callback: () => void) => {
+        // As in Obsidian, a callback added once the layout is ready runs at once.
+        if (isWorkspaceLayoutReady) {
+          callback();
+          return;
+        }
         workspaceLayoutReadyCallback = callback;
       })
     }
@@ -278,6 +289,8 @@ function setup(params: SetupParams): SetupResult {
     start: vi.fn()
   });
 
+  const showNoticeAfterDelay = vi.fn<PluginNoticeComponent['showNoticeAfterDelay']>(() => strictProxy<PluginNoticeComponentDelayedNotice>({ dispose: vi.fn() }));
+
   const component = new IndexProjectionComponent({
     addToFilesPane,
     app,
@@ -290,6 +303,7 @@ function setup(params: SetupParams): SetupResult {
       hide: manualIndexHider.hide,
       show: manualIndexHider.show
     }),
+    pluginNoticeComponent: strictProxy<PluginNoticeComponent>({ showNoticeAfterDelay }),
     pluginSettingsComponent,
     suspendFilesPaneSort,
     updateProgressNotice,
@@ -297,9 +311,10 @@ function setup(params: SetupParams): SetupResult {
     vaultPathStore
   });
 
-  return { addToFilesPane, app, closeVaultPathStore: vaultPathStore.close, component, deleteFromFilesPane, fireQuit, fireWorkspaceLayoutReady, manualIndexHider, mockAdapter, resumeFileRecoverySnapshots, resumeFilesPaneSort, resumeFolderListings, resumeRelatedLinksUpdates, save, suspendFilesPaneSort };
+  return { addToFilesPane, app, closeVaultPathStore: vaultPathStore.close, component, deleteFromFilesPane, fireQuit, fireWorkspaceLayoutReady, manualIndexHider, mockAdapter, resumeFileRecoverySnapshots, resumeFilesPaneSort, resumeFolderListings, resumeRelatedLinksUpdates, save, showNoticeAfterDelay, suspendFilesPaneSort };
 
   function fireWorkspaceLayoutReady(): void {
+    isWorkspaceLayoutReady = true;
     workspaceLayoutReadyCallback?.();
   }
 
@@ -1158,7 +1173,7 @@ describe('IndexProjectionComponent', () => {
 
     it('skips projecting on layout ready when the vault load was intercepted', async () => {
       const ignored = new Set<string>();
-      const { component, fireWorkspaceLayoutReady, manualIndexHider } = setup({
+      const { component, fireWorkspaceLayoutReady, manualIndexHider, showNoticeAfterDelay } = setup({
         entries: [{ isFolderFlag: false, path: 'drop.md' }],
         isIgnored: (path) => ignored.has(path),
         wasVaultLoadCalled: true
@@ -1177,6 +1192,28 @@ describe('IndexProjectionComponent', () => {
       await vi.runAllTimersAsync();
 
       expect(manualIndexHider.hide).not.toHaveBeenCalled();
+      expect(showNoticeAfterDelay).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      { excludeMode: ExcludeMode.Full, expectedNoticeCount: 1 },
+      { excludeMode: ExcludeMode.FilesPane, expectedNoticeCount: 1 },
+      { excludeMode: ExcludeMode.Soft, expectedNoticeCount: 0 }
+    ])('starts $expectedNoticeCount indexing notice(s) for the layout-ready projection in $excludeMode mode', async ({ excludeMode, expectedNoticeCount }) => {
+      const { component, fireWorkspaceLayoutReady, showNoticeAfterDelay } = setup({
+        entries: [{ isFolderFlag: false, path: 'drop.md' }],
+        excludeMode,
+        isIgnored: (path) => path === 'drop.md',
+        wasVaultLoadCalled: false
+      });
+
+      const loadPromise = component.loadWithPromises();
+      await vi.runAllTimersAsync();
+      await loadPromise;
+      fireWorkspaceLayoutReady();
+      await vi.runAllTimersAsync();
+
+      expect(showNoticeAfterDelay).toHaveBeenCalledTimes(expectedNoticeCount);
     });
   });
 
