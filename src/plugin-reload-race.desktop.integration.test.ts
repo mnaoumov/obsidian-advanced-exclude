@@ -143,6 +143,12 @@ describe('Plugin reload race', () => {
           await app.plugins.disablePlugin(pluginId);
           await app.plugins.enablePlugin(pluginId);
           await firstEnablePromise;
+          // Obsidian 1.16.2 keeps one in-flight load per plugin id, so the second enable above joins the interrupted
+          // load and leaves the plugin enabled with no instance. Up to 1.16.1 it built a second instance. Enabling once
+          // more, as the user would, builds the live instance either way.
+          if (!getRegisteredPlugin()) {
+            await app.plugins.enablePlugin(pluginId);
+          }
           return raceOutcome;
         }
 
