@@ -8,7 +8,9 @@ import type {
 } from '@mnaoumov/typescript-lib/async-events';
 import type { Promisable } from 'type-fest';
 
+import { createNoticeButtons } from '@mnaoumov/obsidian-lib/notice-buttons';
 import { noop } from '@mnaoumov/typescript-lib/function';
+import { ensureNonNullable } from '@mnaoumov/typescript-lib/type-guards';
 import { waitForAllAsyncOperations } from '@mnaoumov/typescript-test-toolkit/async-operation-tracking';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
 import {
@@ -103,8 +105,8 @@ describe('PublishCompatibilityWarningComponent', () => {
     harness.fireSaveSettings();
 
     expect(shownNotices).toHaveLength(1);
-    expect(showNoticeMock).toHaveBeenCalledWith(expect.any(DocumentFragment), { isPermanent: true });
-    const fragment = getFragment(showNoticeMock.mock.calls[0]?.[0]);
+    expect(showNoticeMock).toHaveBeenCalledWith(expect.any(String), { buttons: expect.any(Array) as unknown, isPermanent: true });
+    const fragment = getFragment(showNoticeMock.mock.calls[0]);
     expect(fragment.textContent).toContain('Obsidian Publish is enabled');
     expect(getButtonLabels(fragment)).toStrictEqual([
       'Disable Advanced Exclude',
@@ -120,7 +122,7 @@ describe('PublishCompatibilityWarningComponent', () => {
     harness.component.load();
     harness.fireSaveSettings();
 
-    const button = getButton(getFragment(showNoticeMock.mock.calls[0]?.[0]), 'Disable Advanced Exclude');
+    const button = getButton(getFragment(showNoticeMock.mock.calls[0]), 'Disable Advanced Exclude');
     expect(button.childNodes).toHaveLength(1);
     const label = button.firstElementChild;
     expect(label?.tagName).toBe('SPAN');
@@ -161,7 +163,7 @@ describe('PublishCompatibilityWarningComponent', () => {
     harness.component.load();
     harness.fireSaveSettings();
 
-    getButton(getFragment(showNoticeMock.mock.calls[0]?.[0]), 'Disable Advanced Exclude').click();
+    getButton(getFragment(showNoticeMock.mock.calls[0]), 'Disable Advanced Exclude').click();
     await waitForAllAsyncOperations();
 
     expect(harness.disablePluginAndSave).toHaveBeenCalledWith(PLUGIN_ID);
@@ -172,7 +174,7 @@ describe('PublishCompatibilityWarningComponent', () => {
     harness.component.load();
     harness.fireSaveSettings();
 
-    getButton(getFragment(showNoticeMock.mock.calls[0]?.[0]), 'Switch to Files Pane mode').click();
+    getButton(getFragment(showNoticeMock.mock.calls[0]), 'Switch to Files Pane mode').click();
     await waitForAllAsyncOperations();
 
     expect(harness.editAndSave).toHaveBeenCalledTimes(1);
@@ -189,7 +191,7 @@ describe('PublishCompatibilityWarningComponent', () => {
     harness.component.load();
     harness.fireSaveSettings();
 
-    getButton(getFragment(showNoticeMock.mock.calls[0]?.[0]), 'Switch to Files Pane mode').click();
+    getButton(getFragment(showNoticeMock.mock.calls[0]), 'Switch to Files Pane mode').click();
     await waitForAllAsyncOperations();
 
     expect(harness.effectiveSettings.excludeMode).toBe(ExcludeMode.FilesPane);
@@ -218,7 +220,7 @@ describe('PublishCompatibilityWarningComponent', () => {
     harness.component.load();
     harness.fireSaveSettings();
 
-    getButton(getFragment(showNoticeMock.mock.calls[0]?.[0]), 'Disable Publish').click();
+    getButton(getFragment(showNoticeMock.mock.calls[0]), 'Disable Publish').click();
 
     expect(harness.publishDisable).toHaveBeenCalledWith(true);
   });
@@ -228,7 +230,7 @@ describe('PublishCompatibilityWarningComponent', () => {
     harness.component.load();
     harness.fireSaveSettings();
 
-    getButton(getFragment(showNoticeMock.mock.calls[0]?.[0]), 'Disable Publish').click();
+    getButton(getFragment(showNoticeMock.mock.calls[0]), 'Disable Publish').click();
 
     expect(harness.publishDisable).not.toHaveBeenCalled();
   });
@@ -238,7 +240,7 @@ describe('PublishCompatibilityWarningComponent', () => {
     harness.component.load();
     harness.fireSaveSettings();
 
-    getButton(getFragment(showNoticeMock.mock.calls[0]?.[0]), 'Cancel (I am aware of the risks)').click();
+    getButton(getFragment(showNoticeMock.mock.calls[0]), 'Cancel (I am aware of the risks)').click();
     expect(shownNotices[0]?.hide).toHaveBeenCalledTimes(1);
 
     harness.fireSaveSettings();
@@ -249,7 +251,7 @@ describe('PublishCompatibilityWarningComponent', () => {
     const harness = createHarness({ excludeMode: ExcludeMode.Full, publishEnabled: true });
     harness.component.load();
     harness.fireSaveSettings();
-    getButton(getFragment(showNoticeMock.mock.calls[0]?.[0]), 'Cancel (I am aware of the risks)').click();
+    getButton(getFragment(showNoticeMock.mock.calls[0]), 'Cancel (I am aware of the risks)').click();
 
     harness.effectiveSettings.excludeMode = ExcludeMode.FilesPane;
     harness.fireSaveSettings();
@@ -398,9 +400,9 @@ function getButtonLabels(fragment: DocumentFragment): string[] {
   return getButtonElements(fragment).map((button) => button.textContent);
 }
 
-function getFragment(message: DocumentFragment | string | undefined): DocumentFragment {
-  if (message === undefined || typeof message === 'string') {
-    throw new Error('Expected a DocumentFragment message');
-  }
-  return message;
+function getFragment(call: Parameters<typeof showNoticeMock> | undefined): DocumentFragment {
+  const [message, options] = ensureNonNullable(call);
+  const fragment = createFragment();
+  fragment.append(message, createNoticeButtons({ buttons: options?.buttons ?? [], hideNotice: noop }));
+  return fragment;
 }

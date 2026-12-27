@@ -7,19 +7,12 @@ import type {
 import { registerAsyncEvent } from '@mnaoumov/obsidian-lib/components/async-events-component';
 import { LayoutReadyComponent } from '@mnaoumov/obsidian-lib/components/layout-ready-component';
 import { appendCodeBlock } from '@mnaoumov/obsidian-lib/html-element';
-import { convertAsyncToSync } from '@mnaoumov/typescript-lib/async';
 import { InternalPluginName } from '@obsidian-typings/obsidian-public-latest/implementations';
 
 import type { IgnorePatternsComponent } from './patterns/ignore-patterns-component.ts';
 import type { PluginSettingsComponent } from './settings/plugin-settings-component.ts';
 
 import { ExcludeMode } from './settings/plugin-settings.ts';
-
-interface AddButtonParams {
-  readonly containerEl: HTMLElement;
-  readonly listener: (this: void) => void;
-  readonly text: DocumentFragment | string;
-}
 
 interface PublishCompatibilityWarningComponentConstructorParams {
   readonly app: App;
@@ -113,44 +106,40 @@ export class PublishCompatibilityWarningComponent extends LayoutReadyComponent {
       return;
     }
 
-    const fragment = createFragment((f) => {
-      f.appendText(
-        'Obsidian Publish is enabled while Exclude mode is "Full". In Full mode, hidden files are '
-          + 'removed from the index, so Publish cannot see them: a file that is already published and is '
-          + 'then hidden is detected as deleted and may be removed from your published site. '
-          + 'Choose how to resolve this:'
-      );
-      const buttonsEl = f.createDiv({ cls: 'advanced-exclude-publish-warning-buttons' });
-      addButton({
-        containerEl: buttonsEl,
-        listener: convertAsyncToSync(() => this.disableThisPlugin()),
-        // One inline `span`: a `button` is a flex container, so loose text runs would each become a flex item and
-        // lose the space before the `code`.
-        text: createFragment((buttonText) => {
-          buttonText.createSpan({}, (span) => {
-            span.appendText('Disable ');
-            appendCodeBlock(span, 'Advanced Exclude');
-          });
-        })
-      });
-      addButton({ containerEl: buttonsEl, listener: convertAsyncToSync(() => this.switchToFilesPaneMode()), text: 'Switch to Files Pane mode' });
-      addButton({
-        containerEl: buttonsEl,
-        listener: () => {
-          this.disablePublishPlugin();
-        },
-        text: 'Disable Publish'
-      });
-      addButton({
-        containerEl: buttonsEl,
-        listener: () => {
-          this.dismiss();
-        },
-        text: 'Cancel (I am aware of the risks)'
-      });
-    });
-
-    this.notice = this.pluginNoticeComponent.showNotice(fragment, { isPermanent: true });
+    this.notice = this.pluginNoticeComponent.showNotice(
+      'Obsidian Publish is enabled while Exclude mode is "Full". In Full mode, hidden files are '
+        + 'removed from the index, so Publish cannot see them: a file that is already published and is '
+        + 'then hidden is detected as deleted and may be removed from your published site. '
+        + 'Choose how to resolve this:',
+      {
+        buttons: [
+          {
+            onClick: (): Promise<void> => this.disableThisPlugin(),
+            text: createFragment((f) => {
+              f.appendText('Disable ');
+              appendCodeBlock(f, 'Advanced Exclude');
+            })
+          },
+          {
+            onClick: (): Promise<void> => this.switchToFilesPaneMode(),
+            text: 'Switch to Files Pane mode'
+          },
+          {
+            onClick: (): void => {
+              this.disablePublishPlugin();
+            },
+            text: 'Disable Publish'
+          },
+          {
+            onClick: (): void => {
+              this.dismiss();
+            },
+            text: 'Cancel (I am aware of the risks)'
+          }
+        ],
+        isPermanent: true
+      }
+    );
   }
 
   private async switchToFilesPaneMode(): Promise<void> {
@@ -184,9 +173,4 @@ export class PublishCompatibilityWarningComponent extends LayoutReadyComponent {
 
     this.showWarning();
   }
-}
-
-function addButton(params: AddButtonParams): void {
-  const { containerEl, listener, text } = params;
-  containerEl.createEl('button', { text }).addEventListener('click', listener);
 }
