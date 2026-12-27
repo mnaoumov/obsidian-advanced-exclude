@@ -32,13 +32,6 @@ function createComponent(hiddenCount: number, wasRestored = false): RestoreNotic
   return new RestoreNoticeComponent({ indexProjectionComponent, pluginNoticeComponent });
 }
 
-function getFragment(message: DocumentFragment | string | undefined): DocumentFragment {
-  if (message === undefined || typeof message === 'string') {
-    throw new Error('Expected a DocumentFragment message');
-  }
-  return message;
-}
-
 describe('RestoreNoticeComponent', () => {
   beforeEach(() => {
     showNoticeMock.mockClear();
@@ -50,12 +43,12 @@ describe('RestoreNoticeComponent', () => {
     component.unload();
 
     expect(showNoticeMock).toHaveBeenCalledTimes(1);
-    expect(showNoticeMock).toHaveBeenCalledWith(expect.any(DocumentFragment), { isPermanent: true });
+    expect(showNoticeMock).toHaveBeenCalledWith(expect.any(String), { buttons: expect.any(Array) as unknown, isPermanent: true });
 
-    const fragment = getFragment(showNoticeMock.mock.calls[0]?.[0]);
-    expect(fragment.textContent).toContain('The file tree is not fully restored to the original state');
-    expect(fragment.textContent).toContain('Alternatively, you can re-enable the plugin');
-    expect(fragment.querySelector('button')?.textContent).toBe('Reload');
+    expect(showNoticeMock.mock.calls[0]?.[0]).toBe(
+      'The file tree is not fully restored to the original state. Reload the app to restore it, or enable the plugin again.'
+    );
+    expect(showNoticeMock.mock.calls[0]?.[1]?.buttons?.map((button) => button.text)).toStrictEqual(['Reload']);
   });
 
   it('should do nothing on unload when nothing was hidden', () => {
@@ -76,7 +69,7 @@ describe('RestoreNoticeComponent', () => {
     expect(showNoticeMock).not.toHaveBeenCalled();
   });
 
-  it('should reload the app when the notice Reload button is clicked', () => {
+  it('should reload the app when the notice Reload button is clicked', async () => {
     const reloadSpy = vi.fn();
     const originalLocation = window.location;
     Object.defineProperty(window, 'location', {
@@ -90,7 +83,7 @@ describe('RestoreNoticeComponent', () => {
       component.load();
       component.unload();
 
-      getFragment(showNoticeMock.mock.calls[0]?.[0]).querySelector('button')?.click();
+      await showNoticeMock.mock.calls[0]?.[1]?.buttons?.[0]?.onClick();
 
       expect(reloadSpy).toHaveBeenCalledTimes(1);
     } finally {

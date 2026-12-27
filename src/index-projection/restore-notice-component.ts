@@ -31,17 +31,19 @@ export class RestoreNoticeComponent extends ComponentEx {
       return;
     }
 
-    const fragment = createFragment((f) => {
-      f.appendText('The file tree is not fully restored to the original state. You need to ');
-      const reloadButton = f.createEl('button', { text: 'Reload' });
-      reloadButton.addEventListener('click', () => {
-        this.reloadApp();
-      });
-      f.appendText(' the app to restore the file tree. Alternatively, you can re-enable the plugin.');
-    });
-
     // The library keeps a permanent notice alive past unload and dismisses it when the plugin is re-enabled.
-    this.pluginNoticeComponent.showNotice(fragment, { isPermanent: true });
+    this.pluginNoticeComponent.showNotice(
+      'The file tree is not fully restored to the original state. Reload the app to restore it, or enable the plugin again.',
+      {
+        buttons: [{
+          onClick: (): void => {
+            this.reloadApp();
+          },
+          text: 'Reload'
+        }],
+        isPermanent: true
+      }
+    );
   }
 
   private reloadApp(): void {
