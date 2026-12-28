@@ -14,7 +14,7 @@ This is the idiom most people get wrong, and the middle line is why - so the but
 ---
 caption: Ignore everything except Markdown notes
 ---
-await require('/demoSetup.ts').useMarkdownWhitelist(app);
+await require('/demoSetup.ts').useMarkdownAllowlist(app);
 ```
 
 Manual equivalent:
@@ -47,7 +47,7 @@ await require('/demoSetup.ts').clearIgnorePatterns(app);
 - Any non-Markdown files disappear, while your `.md` notes stay visible.
 - Remove the `!*/` line and click **Apply** again: now the `!*.md` rule can no longer reach into folders, so notes inside subfolders (like `Shared/` and `Archive/`) get hidden too. Add `!*/` back to restore them.
 
-## Whitelist specific folders instead
+## Allowlist specific folders instead
 
 The same pattern works for whole folders - keep only `Shared/`:
 

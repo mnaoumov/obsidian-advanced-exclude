@@ -140,7 +140,7 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
               f.createEl('br');
               f.appendText('See ');
               f.createEl('a', { href: `${README_URL}/blob/main/demo-vault/02%20Whitelist%20with%20negation.md`, text: 'Whitelist with negation' });
-              f.appendText(' for how to whitelist only certain files.');
+              f.appendText(' for how to allow only certain files.');
               f.createEl('br');
               f.appendText('The patterns are stored in the plugin settings, so Obsidian Sync carries them to your other devices.');
             }),

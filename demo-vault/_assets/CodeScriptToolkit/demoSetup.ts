@@ -88,7 +88,7 @@ export async function setIgnorePatterns(app: App, ignorePatterns: string): Promi
 }
 
 /**
- * The whitelist idiom from `02 Whitelist with negation.md`: ignore everything, keep folders
+ * The allowlist idiom from `02 Whitelist with negation.md`: ignore everything, keep folders
  * traversable, then re-include only markdown.
  *
  * The middle line — the one re-including every directory — is the one everybody forgets. Without it
@@ -99,7 +99,7 @@ export async function setIgnorePatterns(app: App, ignorePatterns: string): Promi
  *
  * Manual equivalent: paste those four lines into **Ignore patterns** and apply.
  */
-export async function useMarkdownWhitelist(app: App): Promise<void> {
+export async function useMarkdownAllowlist(app: App): Promise<void> {
   await setIgnorePatterns(app, '# Ignore everything...\n*\n# ...but keep folders traversable...\n!*/\n# ...and re-include only Markdown notes.\n!*.md\n');
 }
 

@@ -3,7 +3,7 @@
 You do not have to type a `gitignore` line to exclude something. Right-click a file or a folder in the Files pane, or a selection of several, and pick one of two items:
 
 - **Exclude** adds a line for each item, anchored at the vault root: `/Archive/Draft.md` for a file, `/Archive/` for a folder.
-- **Exclude everything else in this folder** keeps the items and hides their siblings, with the whitelist pair `/Archive/*` and `!/Archive/Draft.md`. It shows only when every selected item sits in the same folder.
+- **Exclude everything else in this folder** keeps the items and hides their siblings, with the allowlist pair `/Archive/*` and `!/Archive/Draft.md`. It shows only when every selected item sits in the same folder.
 
 A character that means something in a `gitignore` line, such as `*` or `[`, is escaped, so the line matches the item's name and nothing else. A line the patterns already have is not added twice.
 
