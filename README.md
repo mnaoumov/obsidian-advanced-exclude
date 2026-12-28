@@ -44,7 +44,7 @@ Name a folder, an extension or a path in the plugin's settings, and Obsidian sto
 
 More: [Exclude a folder](https://mnaoumov.dev/obsidian-advanced-exclude/guides/exclude-a-folder/)
 
-### Whitelist instead of blacklist
+### Allowlist instead of denylist
 
 Ignore everything with `*` and bring back only what you want with `!` lines. Folders must be re-included with `!*/` before any `!file` rule can reach inside them, which is the trap that catches most people, and the guide walks through it.
 
