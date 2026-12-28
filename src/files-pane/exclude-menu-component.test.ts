@@ -47,11 +47,11 @@ interface SetupResult {
 }
 
 function createFiles(): Record<'a' | 'folder' | 'inner' | 'root', TAbstractFile> {
-  const dummyVault = castTo<Parameters<typeof TFile.create__>[0]>({});
-  const root = TFolder.create__(dummyVault, '/');
-  const a = TFile.create__(dummyVault, 'a.md');
-  const folder = TFolder.create__(dummyVault, 'f');
-  const inner = TFile.create__(dummyVault, 'f/x.md');
+  const stubVault = castTo<Parameters<typeof TFile.create__>[0]>({});
+  const root = TFolder.create__(stubVault, '/');
+  const a = TFile.create__(stubVault, 'a.md');
+  const folder = TFolder.create__(stubVault, 'f');
+  const inner = TFile.create__(stubVault, 'f/x.md');
   a.parent = root;
   folder.parent = root;
   inner.parent = folder;

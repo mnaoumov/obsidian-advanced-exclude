@@ -38,7 +38,7 @@ export class SoftPatternsTester {
   }
 
   /**
-   * A folder is tested in its trailing-slash form, as the main patterns test it, so a whitelist idiom behaves the same
+   * A folder is tested in its trailing-slash form, as the main patterns test it, so an allowlist idiom behaves the same
    * in both lists.
    *
    * @returns Whether the patterns soft-exclude the path.

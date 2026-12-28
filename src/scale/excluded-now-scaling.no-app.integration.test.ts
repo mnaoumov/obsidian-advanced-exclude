@@ -17,7 +17,7 @@ import { ExcludeMode } from '../settings/plugin-settings.ts';
 
 /*
  * The settings tab's `What is excluded now` list at the maintainer's vault size (~90,000 paths), in its worst shape:
- * `*` with a `!*\/` whitelist hides every file on its own, so every file is a hide root whose deciding line is looked up.
+ * `*` with a `!*\/` allowlist hides every file on its own, so every file is a hide root whose deciding line is looked up.
  * A loaded 2-processor machine is what this bound has to hold on, so it is loose; it still catches a per-root explain
  * (the overridden-line scan builds one matcher per line per path) or an O(N^2) walk.
  */
