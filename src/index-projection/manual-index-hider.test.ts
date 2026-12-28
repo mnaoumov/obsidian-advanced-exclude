@@ -281,18 +281,18 @@ function createFixture(): Fixture {
    * (which return `undefined` in real Obsidian). So build a plain App with exactly the surface
    * the module touches and cast it — real `TFile`/`TFolder` instances keep `instanceof` working.
    */
-  const dummyVault = castTo<Parameters<typeof TFile.create__>[0]>({});
-  const root = TFolder.create__(dummyVault, '/');
-  const fileA = TFile.create__(dummyVault, 'a.md');
-  const linker = TFile.create__(dummyVault, 'linker.md');
-  const linker2 = TFile.create__(dummyVault, 'linker2.md');
-  const keep = TFile.create__(dummyVault, 'keep.md');
-  const folderF = TFolder.create__(dummyVault, 'f');
-  const fileX = TFile.create__(dummyVault, 'f/x.md');
+  const stubVault = castTo<Parameters<typeof TFile.create__>[0]>({});
+  const root = TFolder.create__(stubVault, '/');
+  const fileA = TFile.create__(stubVault, 'a.md');
+  const linker = TFile.create__(stubVault, 'linker.md');
+  const linker2 = TFile.create__(stubVault, 'linker2.md');
+  const keep = TFile.create__(stubVault, 'keep.md');
+  const folderF = TFolder.create__(stubVault, 'f');
+  const fileX = TFile.create__(stubVault, 'f/x.md');
   // An orphan file: present in the map but with no cache entry and a null parent.
-  const orphan = TFile.create__(dummyVault, 'orphan.md');
+  const orphan = TFile.create__(stubVault, 'orphan.md');
   // A "ghost" file whose parent does not list it among its children (an inconsistent state).
-  const ghost = TFile.create__(dummyVault, 'f/ghost.md');
+  const ghost = TFile.create__(stubVault, 'f/ghost.md');
 
   fileA.parent = root;
   linker.parent = root;

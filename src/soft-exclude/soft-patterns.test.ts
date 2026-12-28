@@ -64,7 +64,7 @@ describe('SoftPatternsTester', () => {
     expect(tester.isIgnored('other/note.md', false)).toBe(false);
   });
 
-  it('tests a folder in its folder form, so a whitelist keeps folders traversable', () => {
+  it('tests a folder in its folder form, so an allowlist keeps folders traversable', () => {
     const tester = new SoftPatternsTester('*\n!*/\n!*.md');
     expect(tester.isIgnored('folder', true)).toBe(false);
     expect(tester.isIgnored('folder/note.md', false)).toBe(false);

@@ -377,7 +377,7 @@ export class IgnorePatternsComponent extends LayoutReadyComponent {
     }
 
     // A folder is tested against the trailing-slash (directory) form only: that is the
-    // form gitignore negation re-includes via `!*/`, so a whitelist idiom (`*` + `!*/` +
+    // form gitignore negation re-includes via `!*/`, so an allowlist idiom (`*` + `!*/` +
     // `!*.md`) leaves folders traversable instead of the slash-less `foo` being caught by
     // `*`. Dir-only (`build/`) and plain (`node_modules`) patterns still match the slash
     // form, so this is stricter only where negation intends it. Obsidian's `userIgnoreFilters`

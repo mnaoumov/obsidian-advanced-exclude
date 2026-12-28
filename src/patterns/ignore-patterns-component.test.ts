@@ -693,7 +693,7 @@ describe('IgnorePatternsComponent', () => {
       expect(filesStore.put).toHaveBeenCalled();
     });
 
-    it('should not ignore a folder re-included by the negation whitelist idiom', async () => {
+    it('should not ignore a folder re-included by the negation allowlist idiom', async () => {
       setupIndexedDatabase();
       vi.mocked(readIfExists).mockResolvedValueOnce('*\n!*/\n!*.md\n!*.canvas\n!*.base');
       const component = createComponent();
@@ -704,7 +704,7 @@ describe('IgnorePatternsComponent', () => {
       expect(component.isIgnored({ isFolder: true, normalizedPath: 'sub/nested' })).toBe(false);
     });
 
-    it('should re-include whitelisted file extensions and ignore the rest under the negation idiom', async () => {
+    it('should re-include allowlisted file extensions and ignore the rest under the negation idiom', async () => {
       setupIndexedDatabase();
       vi.mocked(readIfExists).mockResolvedValueOnce('*\n!*/\n!*.md\n!*.canvas\n!*.base');
       const component = createComponent();
@@ -1404,7 +1404,7 @@ describe('IgnorePatternsComponent', () => {
     });
   });
 
-  describe('config fingerprint and lazy verdict loading', () => {
+  describe('config fingerprint and deferred verdict loading', () => {
     it('marks the config unchanged and defers the verdict getAll when mtime matches', async () => {
       vi.mocked(isDeepEqual).mockReturnValue(true);
       const { filesStore } = setupIndexedDatabase({

@@ -15,7 +15,7 @@ import { ExcludeMode } from '../settings/plugin-settings.ts';
 
 /*
  * Regression guard for issue #8: a "hide almost everything" config change (the
- * `*` + whitelist idiom from the reported video) must scale with the real index
+ * `*` + allowlist idiom from the reported video) must scale with the real index
  * work, not with the vault size times the paint-frame cadence.
  *
  * The projection's apply loop yields cooperatively to keep the progress bar
@@ -55,7 +55,7 @@ const MAX_MS_PER_PATH = 0.2;
 afterEach(restorePerformanceVaultExclusions);
 
 describe('Full-mode hide-almost-everything scales with work, not vault size (issue #8)', () => {
-  it('hides the whole vault in bounded per-path time via the `*` whitelist idiom', async () => {
+  it('hides the whole vault in bounded per-path time via the `*` allowlist idiom', async () => {
     const vaultPath = getTemporaryVault().path;
 
     // Settle across short eval calls until the loaded-file count is stable. Each poll sleeps

@@ -41,10 +41,10 @@ async function explainTyped(explainer: PathExplainer, typedPath: string): Promis
 
 describe('PathExplainer', () => {
   function setup(): Setup {
-    const dummyVault = castTo<Parameters<typeof TFile.create__>[0]>({});
+    const stubVault = castTo<Parameters<typeof TFile.create__>[0]>({});
     const vaultFiles = new Map<string, TAbstractFile>([
-      ['Notes', castTo<TAbstractFile>(TFolder.create__(dummyVault, 'Notes'))],
-      ['Notes/a.md', castTo<TAbstractFile>(TFile.create__(dummyVault, 'Notes/a.md'))]
+      ['Notes', castTo<TAbstractFile>(TFolder.create__(stubVault, 'Notes'))],
+      ['Notes/a.md', castTo<TAbstractFile>(TFile.create__(stubVault, 'Notes/a.md'))]
     ]);
     const stat = vi.fn((path: string): Promise<null | Stat> => Promise.resolve(path === 'Hidden' ? castTo<Stat>({ type: 'folder' }) : (path === 'Hidden/x.md' ? castTo<Stat>({ type: 'file' }) : null)));
     const app = strictProxy<App>({

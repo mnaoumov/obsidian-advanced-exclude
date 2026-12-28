@@ -61,9 +61,9 @@ describe('ExplainMenuComponent', () => {
     });
     component.load();
 
-    const dummyVault = castTo<Parameters<typeof TFile.create__>[0]>({});
-    const root = TFolder.create__(dummyVault, '/');
-    const folder = TFolder.create__(dummyVault, 'f');
+    const stubVault = castTo<Parameters<typeof TFile.create__>[0]>({});
+    const root = TFolder.create__(stubVault, '/');
+    const folder = TFolder.create__(stubVault, 'f');
     folder.parent = root;
 
     return {
