@@ -1300,6 +1300,23 @@ describe('IgnorePatternsComponent', () => {
       expect(component.isIgnored({ isFolder: false, normalizedPath: 'from-file/a.md' })).toBe(false);
     });
 
+    it('should schedule nothing for a changed file no profile imports, as a start raises one event per file of the vault', async () => {
+      mockImportedFileContent('from-file/');
+      setupIndexedDatabase();
+      const app = createApp();
+      const vaultOnSpy = vi.spyOn(app.vault, 'on');
+      const component = createComponent({ app, pluginSettingsComponent: createPluginSettingsComponent({ profileState: { activeProfileId: 'work' }, settings: IMPORT_SETTINGS }) });
+      await component.loadWithPromises();
+      const rawListener = getRawListener(vaultOnSpy.mock.calls);
+      vi.mocked(invokeAsyncSafelyAfterDelay).mockClear();
+
+      rawListener('unrelated.md');
+      expect(invokeAsyncSafelyAfterDelay).not.toHaveBeenCalled();
+
+      rawListener('ignores/work.txt');
+      expect(invokeAsyncSafelyAfterDelay).toHaveBeenCalledOnce();
+    });
+
     it('should treat a file that appeared under a known path as changed', async () => {
       mockImportedFileContent(null);
       setupIndexedDatabase();

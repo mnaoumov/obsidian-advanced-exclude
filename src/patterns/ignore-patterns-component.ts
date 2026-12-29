@@ -430,10 +430,14 @@ export class IgnorePatternsComponent extends LayoutReadyComponent {
     this.register(this.pluginSettingsComponent.onActiveProfileChange(() => this.applySettingsChange()));
 
     // `raw` is the one event every change on disk raises, a dot file's and a file this plugin hides included, so it
-    // is the watcher for whatever file the active profile imports.
+    // is the watcher for whatever file the active profile imports. The vault load raises it for every file too, and a
+    // delayed call costs a stack capture, a timer and an abort controller, so the path is checked before one is scheduled.
     this.registerEvent(this.app.vault.on('raw', (path: string) => {
+      if (!this.pluginSettingsComponent.effectiveSettings.importedFilePaths.includes(path)) {
+        return;
+      }
       invokeAsyncSafelyAfterDelay({
-        asyncFunction: () => this.handleImportedFileChange(path)
+        asyncFunction: () => this.applyImportedFileChanges()
       });
     }));
 
@@ -690,16 +694,6 @@ export class IgnorePatternsComponent extends LayoutReadyComponent {
 
   private getUserIgnoreFilters(): string[] {
     return this.pluginSettingsComponent.effectiveSettings.shouldIgnoreExcludedFiles ? (this.app.vault.getConfig('userIgnoreFilters') ?? []) : [];
-  }
-
-  /**
-   * Re-applies the ignore state when {@link path} is a file the active profile imports and its content changed.
-   */
-  private async handleImportedFileChange(path: string): Promise<void> {
-    if (!this.pluginSettingsComponent.effectiveSettings.importedFilePaths.includes(path)) {
-      return;
-    }
-    await this.applyImportedFileChanges();
   }
 
   /**
