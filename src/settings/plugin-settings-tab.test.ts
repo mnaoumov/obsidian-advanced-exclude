@@ -330,9 +330,10 @@ describe('PluginSettingsTab', { timeout: SETTINGS_TAB_TIMEOUT_IN_MILLISECONDS },
       expect(names).not.toContain('Include .obsidianignore patterns');
     });
 
-    it('should show the findings of the global, soft and local patterns under their boxes, taking directives literally', () => {
+    it('should show the findings of the global, soft and local patterns and of the property rules under their boxes, taking directives literally', () => {
       settings.ignorePatterns = 'ok/\n@import Work';
       settings.softIgnorePatterns = 'scripts/\n!';
+      settings.propertyRules = 'endDate < today\n: orphan';
       ignorePatternsComponent = strictProxy<IgnorePatternsComponent>({
         getLocalPatternsText: () => '# header\nbroken[',
         processConfigChanges,
@@ -348,7 +349,8 @@ describe('PluginSettingsTab', { timeout: SETTINGS_TAB_TIMEOUT_IN_MILLISECONDS },
         .toStrictEqual([
           'Line 2: @import and @reset work only in a profile. Here this line is a pattern for a name that starts with @.',
           'Line 2: ! needs a pattern after it.',
-          String.raw`Line 2: The [ at column 7 is never closed, so this line matches nothing. Write \[ for a bracket.`
+          String.raw`Line 2: The [ at column 7 is never closed, so this line matches nothing. Write \[ for a bracket.`,
+          'Line 2: There is no property name before the :, so this line matches nothing.'
         ]);
     });
   });

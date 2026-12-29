@@ -114,4 +114,51 @@ describe('Soft exclude mode', () => {
     // Back in `Full` mode the file leaves the index again, and `isUserIgnored` is Obsidian's own once more.
     expect(result.fullAgain).toMatchObject({ dropIgnored: false, dropLoaded: false, keepIgnored: false });
   });
+
+  it('excludes only the notes whose date has passed, for the date values Obsidian itself reads', async () => {
+    const result = await evalInObsidian({
+      async callback({ app, PLUGIN_ID: pluginId, SETTLE_DELAY_IN_MS: settleDelay, SOFT_MODE: softMode, TEST_FOLDER: folder }) {
+        const plugin = app.plugins.getPlugin(pluginId) as null | PluginWithSettingsComponent;
+        if (!plugin) {
+          return { error: 'Plugin not loaded' };
+        }
+
+        // The local day, as Obsidian writes a date property.
+        function getDay(offsetInDays: number): string {
+          return window.moment().add(offsetInDays, 'days').locale('en').format('YYYY-MM-DD');
+        }
+
+        const frontmatterByName: Record<string, string> = {
+          future: `endDate: ${getDay(1)}`,
+          list: `endDate:\n  - ${getDay(1)}\n  - ${getDay(-1)}`,
+          noDate: 'endDate: someday',
+          past: `endDate: ${getDay(-1)}`,
+          pastTime: `endDate: ${getDay(-1)}T23:59:59`,
+          quoted: `endDate: "${getDay(-1)}"`,
+          today: `endDate: ${getDay(0)}`,
+          todayTime: `endDate: ${getDay(0)}T00:00:00`
+        };
+
+        await app.vault.adapter.mkdir(folder);
+        for (const [name, frontmatter] of Object.entries(frontmatterByName)) {
+          await app.vault.adapter.write(`${folder}/${name}.md`, `---\n${frontmatter}\n---\n${name}`);
+        }
+        await plugin.pluginSettingsComponent.editAndSave((settings) => {
+          settings.excludeMode = softMode;
+          settings.propertyRules = 'endDate < today';
+        });
+        await sleep(settleDelay);
+
+        return {
+          error: null,
+          ignoredNames: Object.keys(frontmatterByName).filter((name) => app.metadataCache.isUserIgnored(`${folder}/${name}.md`))
+        };
+      },
+      input: { PLUGIN_ID, SETTLE_DELAY_IN_MS, SOFT_MODE: ExcludeMode.Soft, TEST_FOLDER },
+      vaultPath: getTemporaryVault().path
+    });
+
+    expect(result.error).toBeNull();
+    expect(result.ignoredNames).toEqual(['list', 'past', 'pastTime', 'quoted']);
+  });
 });

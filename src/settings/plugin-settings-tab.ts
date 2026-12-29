@@ -13,6 +13,7 @@ import { Setting } from 'obsidian';
 import type { ExcludedNowReport } from '../explain/excluded-now.ts';
 import type { PathExplanation } from '../explain/path-explanation.ts';
 import type { IgnorePatternsComponent } from '../patterns/ignore-patterns-component.ts';
+import type { PatternFinding } from '../patterns/pattern-validation.ts';
 import type { PluginSettingsComponent } from './plugin-settings-component.ts';
 import type {
   PluginSettings,
@@ -26,6 +27,7 @@ import {
 import { renderExcludedNow } from '../explain/excluded-now-view.ts';
 import { renderPathExplanation } from '../explain/path-explanation.ts';
 import { attachPatternValidation } from '../patterns/pattern-findings-view.ts';
+import { validatePatterns } from '../patterns/pattern-validation.ts';
 import { ProfileEditModal } from '../profiles/profile-edit-modal.ts';
 import { getProfileChoices } from '../profiles/profile-suggest-modal.ts';
 import {
@@ -34,6 +36,7 @@ import {
   duplicateProfile,
   saveProfile
 } from '../profiles/profiles.ts';
+import { validatePropertyRules } from '../soft-exclude/property-rules.ts';
 import {
   ExcludeMenuLayer,
   ExcludeMode
@@ -398,9 +401,25 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
               appendCodeBlock(f, 'key: value');
               f.appendText(' matches a property with that value (any item of a list), ');
               appendCodeBlock(f, 'key');
-              f.appendText(' alone matches any value. Names and values ignore case; a line starting with ');
+              f.appendText(' alone matches any value, ');
+              appendCodeBlock(f, 'key < today');
+              f.appendText(' matches a date that has passed. Names and values ignore case; a line starting with ');
               appendCodeBlock(f, '#');
               f.appendText(' is a comment.');
+              f.createEl('br');
+              f.appendText('A date comparison takes ');
+              appendCodeBlock(f, '<');
+              f.appendText(', ');
+              appendCodeBlock(f, '<=');
+              f.appendText(', ');
+              appendCodeBlock(f, '>');
+              f.appendText(' or ');
+              appendCodeBlock(f, '>=');
+              f.appendText(', and either ');
+              appendCodeBlock(f, 'today');
+              f.appendText(' or a date such as ');
+              appendCodeBlock(f, '2026-01-31');
+              f.appendText('.');
               f.createEl('br');
               f.appendText('Applies in the ');
               appendCodeBlock(f, 'Soft');
@@ -409,12 +428,13 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
             name: 'Exclude notes by property',
             render: (setting) => {
               setting.addTextArea((textArea) => {
-                textArea.setPlaceholder('Visibility: gm-only');
+                textArea.setPlaceholder('Visibility: gm-only\nendDate < today');
                 textArea.inputEl.addClass('ignore-patterns-control');
                 this.bind({
                   propertyName: 'propertyRules',
                   valueComponent: textArea
                 });
+                addFindings(setting, textArea.inputEl, validatePropertyRules);
               });
               this.addApplyButton(setting);
             }
@@ -616,14 +636,21 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
 }
 
 /**
+ * Shows what `validate` finds in the setting's text box under it, live.
+ */
+function addFindings(setting: Setting, textAreaEl: HTMLTextAreaElement, validate: (this: void, text: string) => readonly PatternFinding[]): void {
+  setting.controlEl.addClass('advanced-exclude-pattern-control');
+  attachPatternValidation({
+    findingsEl: setting.controlEl.createDiv({ cls: 'advanced-exclude-pattern-findings' }),
+    textAreaEl,
+    validate
+  });
+}
+
+/**
  * Shows the findings of the setting's pattern box under it, live. The global and local patterns are taken literally,
  * so no directive is allowed in them.
  */
 function addPatternFindings(setting: Setting, textAreaEl: HTMLTextAreaElement): void {
-  setting.controlEl.addClass('advanced-exclude-pattern-control');
-  attachPatternValidation({
-    areDirectivesAllowed: false,
-    findingsEl: setting.controlEl.createDiv({ cls: 'advanced-exclude-pattern-findings' }),
-    textAreaEl
-  });
+  addFindings(setting, textAreaEl, (text) => validatePatterns({ areDirectivesAllowed: false, text }));
 }

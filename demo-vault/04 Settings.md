@@ -26,7 +26,7 @@ Every pattern box checks its lines as you type, and lists under it the lines tha
 - `excludeMode`
   - how far the exclusion reaches: `Full` hides ignored files from the whole app (Files pane, Backlinks, Graph, search, ...), `FilesPane` hides them from the Files pane only, and `Soft` leaves them out of what Obsidian's own **Excluded files** setting does (search, quick switcher, link suggestions, Graph, unlinked mentions, Bases). See [03 Exclude mode and sources](<./03 Exclude mode and sources.md>).
 - `propertyRules`
-  - notes to exclude by their properties, one rule per line: `key: value`, or `key` alone for any value. Applies in the `Soft` mode only. See [03 Exclude mode and sources](<./03 Exclude mode and sources.md>).
+  - notes to exclude by their properties, one rule per line: `key: value`, `key` alone for any value, or a date comparison such as `endDate < today`. Applies in the `Soft` mode only. See [03 Exclude mode and sources](<./03 Exclude mode and sources.md>).
 - `shouldSoftExcludeFromSearch`, `shouldSoftExcludeFromGraph`, `shouldSoftExcludeFromUnlinkedMentions`, `shouldSoftExcludeFromOtherFeatures`
   - which features the `Soft` mode leaves ignored files out of: the search view, the graph and local graph, unlinked mentions, and everything else Obsidian's **Excluded files** covers. All on by default. See [03 Exclude mode and sources](<./03 Exclude mode and sources.md>).
 - `shouldRemoveFromQuickSwitcher`, `shouldRemoveFromLinkSuggestions`
