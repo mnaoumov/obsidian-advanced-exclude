@@ -509,13 +509,12 @@ describe('IndexProjectionComponent', () => {
       expect(addToFilesPane).not.toHaveBeenCalled();
     });
 
-    it('keeps progressing when the window is hidden (no paint frame arrives)', async () => {
+    it('keeps progressing when no paint frame arrives in a window that reports itself visible', async () => {
       const { component, deleteFromFilesPane, manualIndexHider } = setup({
         entries: [{ isFolderFlag: false, path: 'a.md' }],
         isIgnored: () => false
       });
-      // Simulate an unfocused/hidden window: requestAnimationFrame never fires its
-      // callback, so the projection must fall back to the timeout to keep going.
+      // requestAnimationFrame never fires its callback, so the projection must fall back to the timeout to keep going.
       const requestAnimationFrameSpy = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(0);
 
       try {
@@ -526,6 +525,58 @@ describe('IndexProjectionComponent', () => {
 
       expect(deleteFromFilesPane).toHaveBeenCalledExactlyOnceWith('gone.md');
       expect(hiddenPaths(manualIndexHider)).toEqual(['gone.md']);
+    });
+
+    it('measures the yield interval from the end of the wait, so a slow wait does not make every item yield', async () => {
+      const ITEM_COUNT = 20;
+      const ITEM_WORK_IN_MILLISECONDS = 10;
+      const WAIT_IN_MILLISECONDS = 100;
+      // 200 ms of work at one yield per 50 ms.
+      const EXPECTED_YIELD_COUNT = 4;
+      const { component, deleteFromFilesPane } = setup({
+        entries: [{ isFolderFlag: false, path: 'a.md' }],
+        isIgnored: () => false
+      });
+      let now = 0;
+      const performanceNowSpy = vi.spyOn(performance, 'now').mockImplementation(() => now);
+      const requestAnimationFrameSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+        now += WAIT_IN_MILLISECONDS;
+        callback(now);
+        return 0;
+      });
+      deleteFromFilesPane.mockImplementation(() => {
+        now += ITEM_WORK_IN_MILLISECONDS;
+      });
+
+      try {
+        await component.applyDelta(Array.from({ length: ITEM_COUNT }, (_, index) => ({ isFolder: false, isVisible: false, path: `gone${String(index)}.md` })));
+        expect(requestAnimationFrameSpy).toHaveBeenCalledTimes(EXPECTED_YIELD_COUNT);
+      } finally {
+        requestAnimationFrameSpy.mockRestore();
+        performanceNowSpy.mockRestore();
+      }
+    });
+
+    it('does not wait for the paint fallback in a hidden window', async () => {
+      const HIDDEN_WAIT_IN_MILLISECONDS = 1;
+      const { component, manualIndexHider } = setup({
+        entries: [{ isFolderFlag: false, path: 'a.md' }],
+        isIgnored: () => false
+      });
+      const visibilityStateSpy = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+      const requestAnimationFrameSpy = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(0);
+      vi.useFakeTimers();
+
+      try {
+        const applyPromise = component.applyDelta([{ isFolder: false, isVisible: false, path: 'gone.md' }]);
+        await vi.advanceTimersByTimeAsync(HIDDEN_WAIT_IN_MILLISECONDS);
+        expect(hiddenPaths(manualIndexHider)).toEqual(['gone.md']);
+        await applyPromise;
+      } finally {
+        vi.useRealTimers();
+        requestAnimationFrameSpy.mockRestore();
+        visibilityStateSpy.mockRestore();
+      }
     });
 
     it('routes flips through the files pane in FilesPane mode', async () => {

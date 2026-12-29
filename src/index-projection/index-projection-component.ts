@@ -53,6 +53,12 @@ const UPDATE_PROGRESS_MESSAGE = 'Updating file tree…';
 const APPLY_YIELD_INTERVAL_IN_MILLISECONDS = 50;
 
 /**
+ * How long a yield waits in a hidden window, where no animation frame ever fires. There is no
+ * progress bar to repaint, so the wait only has to return to the event loop.
+ */
+const HIDDEN_WINDOW_YIELD_IN_MILLISECONDS = 1;
+
+/**
  * How many same-depth paths a show handles at once. Their disk `stat`s (the stale-snapshot check)
  * and `reconcileFile` re-reads run concurrently instead of one awaited round trip per path, which
  * on a 91k-node real vault was most of a 30k-file re-show.
@@ -438,7 +444,7 @@ export class IndexProjectionComponent extends ComponentEx {
       // late — the very "looks frozen / nothing happening" perception this guards against.
       // An abort during this yield needs no check here: `recomputeAll`/`applyFull` short-
       // circuit on the signal, and the post-phase `aborted` checks below still bail.
-      await requestAnimationFrameAsync();
+      await waitForPaint();
       if (!await this.undoAppliedModeOnModeChange(abortSignal)) {
         return;
       }
@@ -549,9 +555,8 @@ export class IndexProjectionComponent extends ComponentEx {
         this.updateProgressNotice.report({ processed, total });
       },
       // Yield aligned to a paint frame so the progress bar actually repaints
-      // between chunks. `requestAnimationFrameAsync` falls back to a timeout so
-      // an unfocused/hidden window (where rAF is paused) keeps progressing.
-      yieldFunction: requestAnimationFrameAsync
+      // between chunks.
+      yieldFunction: waitForPaint
     };
     return abortSignal ? { ...options, abortSignal } : options;
   }
@@ -670,15 +675,16 @@ export class IndexProjectionComponent extends ComponentEx {
     // elapsed since the last yield (always at completion). A per-item-count cadence
     // made the loop's wall-clock scale with the item count — each yield is ~one frame,
     // so ~90k items / 20 ≈ 4,500 frames ≈ 72 s of pure yielding for <1 s of real work.
-    const now = performance.now();
-    if (processed !== total && now - this.lastApplyYieldInMilliseconds < APPLY_YIELD_INTERVAL_IN_MILLISECONDS) {
+    if (processed !== total && performance.now() - this.lastApplyYieldInMilliseconds < APPLY_YIELD_INTERVAL_IN_MILLISECONDS) {
       return;
     }
-    this.lastApplyYieldInMilliseconds = now;
     this.updateProgressNotice.report({ processed, total });
     // Yield to a paint frame so the apply loop returns to the event loop and the
     // progress bar repaints — otherwise the UI freezes for the whole apply.
-    await requestAnimationFrameAsync();
+    await waitForPaint();
+    // Stamp after the wait, so the interval measures work only. Stamped before it, a wait longer
+    // than the interval made every following item yield again.
+    this.lastApplyYieldInMilliseconds = performance.now();
   }
 
   /**
@@ -845,4 +851,15 @@ function pathDepth(normalizedPath: string): number {
     }
   }
   return count;
+}
+
+/**
+ * Waits for the next paint frame. A hidden window gets no frames, so there it only returns to the event loop. A window
+ * that reports itself visible but gets no frames falls back to `requestAnimationFrameAsync`'s own timeout.
+ */
+async function waitForPaint(): Promise<void> {
+  // eslint-disable-next-line obsidian-dev-toolkit/prefer-active-window -- the main window, whose frames `requestAnimationFrameAsync` waits for.
+  await (window.document.visibilityState === 'hidden'
+    ? requestAnimationFrameAsync(HIDDEN_WINDOW_YIELD_IN_MILLISECONDS)
+    : requestAnimationFrameAsync());
 }
