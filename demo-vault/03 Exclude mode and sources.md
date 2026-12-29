@@ -50,6 +50,7 @@ Manual equivalent: pick from the **Exclude mode** dropdown. Search for `Draft` a
 
 - `key: value` matches a note whose property `key` has that value, or has it as one item of a list.
 - `key` alone matches a note whose property `key` has any value.
+- `key < today` matches a note whose property `key` holds a date that has passed. See [Exclude notes whose date has passed](#exclude-notes-whose-date-has-passed).
 - Names and values ignore case, and a line starting with `#` is a comment.
 
 It applies in the **Soft** mode only: the other modes hide a file before Obsidian has read its properties. [Shared/Spoilers](<./Shared/Spoilers.md>) carries `visibility: gm-only`, the kind of note a game master keeps out of search while preparing a session.
@@ -69,6 +70,36 @@ await require('/demoSetup.ts').changeSettings(app, { propertyRules: '' });
 ```
 
 Manual equivalent: pick **Soft** in the **Exclude mode** dropdown and type `visibility: gm-only` into **Exclude notes by property**. A search for `dragon` then finds nothing, while [Shared/Spoilers](<./Shared/Spoilers.md>) still shows in the Files pane.
+
+### Exclude notes whose date has passed
+
+A contract that ended, a passport you renewed, a project that is over: such notes can leave search on the day after their date, without being moved to an archive folder. Compare the property with a date:
+
+- `endDate < today` matches a date before today. The day itself does not count as passed yet; `endDate <= today` includes it.
+- `>` and `>=` match the other way, so `startDate > today` leaves out what has not started.
+- `endDate < 2026-01-31` compares with a written date, always as year, month, day.
+
+Only the day counts: a date with a time is taken as its day, and `today` is the day on your device. A list matches when any of its dates does, and a value that is not a date never matches. After midnight the next search already uses the new day.
+
+A line that looks like a comparison but holds no valid date, such as `endDate < tomorrow`, gets a warning under the box. A property whose own name reads like a comparison is still reachable: end the line with a colon, as in `endDate < today:`.
+
+[Shared/Office lease](<./Shared/Office lease.md>) ended in 2024, and [Shared/Warehouse lease](<./Shared/Warehouse lease.md>) runs until 2099.
+
+```code-button
+---
+caption: Soft mode, and exclude notes whose endDate has passed
+---
+await require('/demoSetup.ts').changeSettings(app, { excludeMode: 'Soft', propertyRules: 'endDate < today' });
+```
+
+```code-button
+---
+caption: Clear the date rule and go back to the Full mode
+---
+await require('/demoSetup.ts').changeSettings(app, { excludeMode: 'Full', propertyRules: '' });
+```
+
+Manual equivalent: pick **Soft** in the **Exclude mode** dropdown and type `endDate < today` into **Exclude notes by property**. A search for `harbor` then finds the warehouse lease and not the office one.
 
 ## Choose the features the Soft mode reaches
 

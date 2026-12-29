@@ -13,7 +13,10 @@ import {
   PATTERN_VALIDATION_DELAY_IN_MILLISECONDS,
   renderPatternFindings
 } from './pattern-findings-view.ts';
-import { PatternFindingSeverity } from './pattern-validation.ts';
+import {
+  PatternFindingSeverity,
+  validatePatterns
+} from './pattern-validation.ts';
 
 describe('appendFindingMessage', () => {
   it('should render the spans in backticks as inline code', () => {
@@ -58,7 +61,7 @@ describe('attachPatternValidation', () => {
     textAreaEl.value = '!';
     const findingsEl = createDiv();
 
-    attachPatternValidation({ areDirectivesAllowed: false, findingsEl, textAreaEl });
+    attachPatternValidation({ findingsEl, textAreaEl, validate: (text) => validatePatterns({ areDirectivesAllowed: false, text }) });
     expect(findingsEl.textContent).toBe('Line 1: ! needs a pattern after it.');
 
     textAreaEl.value = 'fine/';

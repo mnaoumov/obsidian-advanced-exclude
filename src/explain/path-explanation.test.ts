@@ -120,7 +120,7 @@ describe('describePathExplanation', () => {
     const soft: SoftVerdictExplanation = {
       excludedFeatures: [SoftExcludeFeature.Search, SoftExcludeFeature.Graph, SoftExcludeFeature.UnlinkedMentions, SoftExcludeFeature.Other],
       isSoftMode: true,
-      propertyRule: { key: 'draft', lineNumber: 2, text: ' draft: true ', value: 'true' },
+      propertyRule: { dateComparison: null, key: 'draft', lineNumber: 2, text: ' draft: true ', value: 'true' },
       softPatterns: {
         decidingLine: { layer: PatternLayer.SoftPatterns, lineNumber: 1, text: 'a/' },
         excludedFolderPath: null,
@@ -169,7 +169,7 @@ describe('describePathExplanation', () => {
     const soft: SoftVerdictExplanation = {
       excludedFeatures: [SoftExcludeFeature.Search],
       isSoftMode: true,
-      propertyRule: { key: 'draft', lineNumber: 1, text: 'draft', value: null },
+      propertyRule: { dateComparison: null, key: 'draft', lineNumber: 1, text: 'draft', value: null },
       softPatterns: null
     };
 

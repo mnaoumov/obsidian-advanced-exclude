@@ -3,8 +3,6 @@ import { debounce } from 'obsidian';
 
 import type { PatternFinding } from './pattern-validation.ts';
 
-import { validatePatterns } from './pattern-validation.ts';
-
 /**
  * How long typing must pause before the findings under a pattern box are re-checked, so they do not flicker on every
  * keystroke.
@@ -19,9 +17,9 @@ export interface SourcedPatternFinding extends PatternFinding {
 }
 
 interface AttachPatternValidationParams {
-  readonly areDirectivesAllowed: boolean;
   readonly findingsEl: HTMLElement;
   readonly textAreaEl: HTMLTextAreaElement;
+  readonly validate: (this: void, text: string) => readonly PatternFinding[];
 }
 
 interface RenderPatternFindingsParams {
@@ -45,14 +43,14 @@ export function appendFindingMessage(parentEl: DocumentFragment | HTMLElement, m
 }
 
 /**
- * Shows the findings of {@link AttachPatternValidationParams.textAreaEl}'s text in
- * {@link AttachPatternValidationParams.findingsEl} now, and again after each pause in typing. It only reports: the
+ * Shows what {@link AttachPatternValidationParams.validate} finds in
+ * {@link AttachPatternValidationParams.textAreaEl}'s text in {@link AttachPatternValidationParams.findingsEl} now, and again after each pause in typing. It only reports: the
  * text is saved and applied whatever it finds.
  */
 export function attachPatternValidation(params: AttachPatternValidationParams): void {
-  const { areDirectivesAllowed, findingsEl, textAreaEl } = params;
+  const { findingsEl, textAreaEl, validate } = params;
   function update(): void {
-    renderPatternFindings({ findings: validatePatterns({ areDirectivesAllowed, text: textAreaEl.value }), findingsEl });
+    renderPatternFindings({ findings: validate(textAreaEl.value), findingsEl });
   }
   textAreaEl.addEventListener('input', debounce(update, PATTERN_VALIDATION_DELAY_IN_MILLISECONDS, true));
   update();

@@ -87,7 +87,7 @@ describe('SoftExcludePatchComponent', () => {
       expect(fixture.component.explain('scripts/a.md', false)).toStrictEqual({
         excludedFeatures: [SoftExcludeFeature.Search, SoftExcludeFeature.UnlinkedMentions, SoftExcludeFeature.Other],
         isSoftMode: true,
-        propertyRule: { key: 'draft', lineNumber: 2, text: 'draft: true', value: 'true' },
+        propertyRule: { dateComparison: null, key: 'draft', lineNumber: 2, text: 'draft: true', value: 'true' },
         softPatterns: {
           decidingLine: { layer: PatternLayer.SoftPatterns, lineNumber: 1, text: 'scripts/' },
           excludedFolderPath: 'scripts',
@@ -223,6 +223,23 @@ describe('SoftExcludePatchComponent', () => {
 
     fixture.settings.propertyRules = 'status: done';
     expect(fixture.app.metadataCache.isUserIgnored('a.md')).toBe(true);
+  });
+
+  it('follows today at the next check after midnight, with no timer and no re-parse', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(2026, 0, 31, 23, 59, 59));
+      fixture = createFixture({ cache: { frontmatter: { endDate: '2026-01-31' } } });
+      fixture.settings.propertyRules = 'endDate < today';
+      expect(fixture.app.metadataCache.isUserIgnored('a.md')).toBe(false);
+      expect(vi.getTimerCount()).toBe(0);
+
+      vi.setSystemTime(new Date(2026, 1, 1));
+      expect(fixture.app.metadataCache.isUserIgnored('a.md')).toBe(true);
+      expect(fixture.component.explain('a.md', false).propertyRule?.text).toBe('endDate < today');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('gives its own verdict for the other features, without Obsidian\'s', () => {
