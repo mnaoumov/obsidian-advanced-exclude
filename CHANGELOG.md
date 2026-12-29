@@ -1,5 +1,30 @@
 # CHANGELOG
 
+## 5.5.0
+
+This release has 2 new features, 3 fixes, 1 improvement and 3 documentation changes. 7 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- **notice:** say that the exclusions wait for Obsidian indexing to finish
+- **commands:** add `Request a feature` and `Start a discussion`
+
+### Fixed
+
+- **notices:** keep notice buttons apart, and reword the restore notice
+- **settings:** never save the defaults over settings that could not be read
+- **store:** open the local store again after a failed opening
+
+### Improved
+
+- **patterns:** schedule nothing for a changed file that no profile imports
+
+### Documentation
+
+- add .env.example with every key of .env
+- **demo-vault:** leave the start-note welcome out of the docs site
+- **changelog:** link issue references
+
 ## 5.4.0
 
 This release has 1 new feature and 4 documentation changes. 11 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
