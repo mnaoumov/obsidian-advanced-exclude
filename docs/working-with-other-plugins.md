@@ -42,8 +42,8 @@ This is the same class of problem we already solved once for Obsidian core itsel
 Expose the already-tracked `isApplyingProjection` app-wide (e.g. `app.advancedExclude ?.isApplyingProjection`, or a tiny shared module, or a documented `CustomEvent` pair `advanced-exclude:bulk-start` / `:bulk-end`). Cooperating plugins check it and **skip** their per-file delete/rename handling while it is set.
 
 - Pros: trivial, robust, also fixes the synthetic-deletion correctness hazard, zero fragility.
-- Cons: only helps plugins that **opt in**. Perfect for the maintainer's own plugins (`consistent-attachments-and-links`, `custom-attachment-location`, `backlink-cache` — which are 100% of the measured freeze here), useless for arbitrary third parties.
-- This is the cleanest fix for the plugins we control; see each plugin's `CLAUDE.md`.
+- Cons: only helps plugins that **opt in**. Good for the maintainer's own plugins (`custom-attachment-location`, `backlink-cache`), useless for other authors' plugins unless they agree to it. `consistent-attachments-and-links`, the rest of the measured freeze here, is one of those.
+- This is the cleanest fix for the plugins that opt in; see each plugin's `CLAUDE.md`.
 
 ### S2 — Suppress event dispatch during the projection (generic, covers hook-shape #1)
 
