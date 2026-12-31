@@ -79,7 +79,7 @@ A contract that ended, a passport you renewed, a project that is over: such note
 - `>` and `>=` match the other way, so `startDate > today` leaves out what has not started.
 - `endDate < 2026-01-31` compares with a written date, always as year, month, day.
 
-Only the day counts: a date with a time is taken as its day, and `today` is the day on your device. A list matches when any of its dates does, and a value that is not a date never matches. After midnight the next search already uses the new day.
+Only the day counts: a date with a time is taken as its day, and `today` is the day on your device. A time with a zone, such as `2026-01-31T23:00+02:00`, is moved to your device's time zone first. A list matches when any of its dates does, and a value that is not a date never matches. After midnight the next search already uses the new day.
 
 A line that looks like a comparison but holds no valid date, such as `endDate < tomorrow`, gets a warning under the box. A property whose own name reads like a comparison is still reachable: end the line with a colon, as in `endDate < today:`.
 

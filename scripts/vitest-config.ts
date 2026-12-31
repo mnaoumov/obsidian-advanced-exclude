@@ -156,9 +156,16 @@ export const config = defineObsidianPluginVitestConfig({
     context.desktopPerformance.globalSetup = ['./scripts/vitest-global-setup-performance.ts'];
 
     /*
-     * The Reload-button test fakes `location.reload` by redefining `window.location`, which the
-     * `vmThreads` pool makes non-configurable, so this file runs on the default pool instead.
+     * Two files run on the default pool, which gives each file its own process, instead of `vmThreads`:
+     *
+     * - The Reload-button test fakes `location.reload` by redefining `window.location`, which `vmThreads`
+     *   makes non-configurable.
+     * - The date rules are tested in time zones other than UTC. Setting `TZ` changes the zone of a process, so
+     *   it does nothing in a `vmThreads` worker.
      */
-    context.globalStubTestFiles.push('src/index-projection/restore-notice-component.test.ts');
+    context.globalStubTestFiles.push(
+      'src/index-projection/restore-notice-component.test.ts',
+      'src/soft-exclude/property-rules.test.ts'
+    );
   }
 });
