@@ -88,7 +88,7 @@ export async function setIgnorePatterns(app: App, ignorePatterns: string): Promi
 }
 
 /**
- * The allowlist idiom from `02 Whitelist with negation.md`: ignore everything, keep folders
+ * The allowlist idiom from `02 Allowlist with negation.md`: ignore everything, keep folders
  * traversable, then re-include only markdown.
  *
  * The middle line — the one re-including every directory — is the one everybody forgets. Without it

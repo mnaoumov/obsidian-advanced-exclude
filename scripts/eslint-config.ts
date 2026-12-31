@@ -24,13 +24,6 @@ export const configs: Linter.Config[] = defineEslintConfigs({
           ]
         }
       },
-      {
-        files: context.allFiles(),
-        rules: {
-          // The title of a published guide, whose address is part of it.
-          'typescript-dev-toolkit/no-judging-words': ['error', { ignore: ['whitelist with negation'] }]
-        }
-      },
       // A function that can return "no value" returns `T | null`; the shared config leaves this rule off until its
       // Consumers migrate.
       {

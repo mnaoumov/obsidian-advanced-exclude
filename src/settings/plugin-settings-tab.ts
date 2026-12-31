@@ -42,7 +42,7 @@ import {
   ExcludeMode
 } from './plugin-settings.ts';
 
-const README_URL = 'https://github.com/mnaoumov/obsidian-advanced-exclude';
+const GUIDES_URL = 'https://mnaoumov.dev/obsidian-advanced-exclude/guides';
 const GITIGNORE_SYNTAX_URL = 'https://git-scm.com/docs/gitignore#_pattern_format';
 
 // A dropdown value cannot be `null`, and a profile id never contains a space.
@@ -142,7 +142,7 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
               f.appendText(' syntax.');
               f.createEl('br');
               f.appendText('See ');
-              f.createEl('a', { href: `${README_URL}/blob/main/demo-vault/02%20Whitelist%20with%20negation.md`, text: 'Whitelist with negation' });
+              f.createEl('a', { href: `${GUIDES_URL}/allowlist-with-negation/`, text: 'Allowlist with negation' });
               f.appendText(' for how to allow only certain files.');
               f.createEl('br');
               f.appendText('The patterns are stored in the plugin settings, so Obsidian Sync carries them to your other devices.');
@@ -544,7 +544,7 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
               appendCodeBlock(f, '@import');
               f.appendText(' other profiles, and overrides only the settings it sets.');
               f.createEl('br');
-              f.createEl('a', { href: `${README_URL}/blob/main/demo-vault/05%20Profiles.md`, text: 'How profiles work' });
+              f.createEl('a', { href: `${GUIDES_URL}/profiles/`, text: 'How profiles work' });
             }),
             name: 'Profiles',
             render: (setting) => {

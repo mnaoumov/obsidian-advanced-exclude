@@ -45,7 +45,7 @@ Manual equivalent: empty the **Global patterns** text area and apply.
 - A global **Search** for `Draft` no longer returns the archived note.
 - The excluded notes drop out of **Graph view**.
 
-The trailing slash in `Archive/` matters: it targets a folder. See [04 Settings](<./04 Settings.md>) for the setting key this text area writes to, and [02 Whitelist with negation](<./02 Whitelist with negation.md>) for the inverse - hiding everything *except* a few files.
+The trailing slash in `Archive/` matters: it targets a folder. See [04 Settings](<./04 Settings.md>) for the setting key this text area writes to, and [02 Allowlist with negation](<./02 Allowlist with negation.md>) for the inverse - hiding everything *except* a few files.
 
 > [!TIP]
 >
