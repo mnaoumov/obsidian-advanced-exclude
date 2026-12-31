@@ -61,9 +61,9 @@ const DAY_COMPARATORS: Record<ComparisonOperator, DayComparator> = {
 // Splits a line at its first run of comparison characters, when no `:` comes before it.
 const COMPARISON_REG_EXP = /^(?<Key>[^:<>=]*)(?<Operator>[<>=]+)(?<Operand>.*)$/;
 const DAY_REG_EXP = /^\d{4}-\d{2}-\d{2}$/;
-const DAY_LENGTH = 10;
 const DAY_WITH_TIME_REG_EXP = /^\d{4}-\d{2}-\d{2}[t ]\d/i;
-const DATE_VALUE_REG_EXP = /^\d{4}-\d{2}-\d{2}(?:[t ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?<Zone>z|[+-]\d{2}:\d{2})?)?$/;
+// A zone is `z`, or an offset in any ISO 8601 form: `+02:00`, `+0200` or `+02`.
+const DATE_VALUE_REG_EXP = /^(?<Day>\d{4}-\d{2}-\d{2})(?:[t ](?<Time>\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)(?<Zone>z|(?<ZoneHours>[+-]\d{2})(?::?(?<ZoneMinutes>\d{2}))?)?)?$/;
 
 /**
  * Whether {@link frontmatter} matches any of {@link rules}. A list property matches when any of its items does; values
@@ -216,15 +216,23 @@ function parseComparison(line: string): null | Pick<PropertyRule, 'dateCompariso
  */
 function parseValueDay(item: string): null | string {
   const match = DATE_VALUE_REG_EXP.exec(item);
-  const day = item.slice(0, DAY_LENGTH);
-  if (!match || !isRealDay(day)) {
+  if (!match) {
     return null;
   }
-  if (match.groups?.['Zone'] === undefined) {
+  const [, day = '', time, zone, zoneHours, zoneMinutes = '00'] = match;
+  if (!isRealDay(day)) {
+    return null;
+  }
+  if (time === undefined) {
     return day;
   }
-  const date = new Date(item.replace(' ', 't').toUpperCase());
-  return Number.isNaN(date.getTime()) ? null : toLocalDay(date);
+  // `+02:00` is the one form of an offset that every engine reads. `Date` refuses a time or an offset that does not exist.
+  const offset = zoneHours === undefined ? 'Z' : `${zoneHours}:${zoneMinutes}`;
+  const date = new Date(`${day}T${time}${offset}`);
+  if (Number.isNaN(date.getTime())) {
+    return null;
+  }
+  return zone === undefined ? day : toLocalDay(date);
 }
 
 function splitAtOperator(line: string): ComparisonParts | null {
