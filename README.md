@@ -87,6 +87,7 @@ More: [Profiles](https://mnaoumov.dev/obsidian-advanced-exclude/guides/profiles/
 
 | Plugin | Features | How `Advanced Exclude` differs |
 | --- | --- | --- |
+| [`Alias Quick Switcher`](https://community.obsidian.md/plugins/alias-quick-switcher) | Its own quick switcher; default filters that hide notes by a property there, until a query names that property | The `Soft` mode hides such notes from Obsidian's own search, graph and quick switcher instead, whatever the query, and does not reach that switcher |
 | [`Discrete`](https://community.obsidian.md/plugins/discrete) | Files pane filtering by properties; comparison operators; AND/OR; show-only mode | Covers part of the same goal: property rules in the `Soft` mode only, by value or by date, without AND/OR; adds pattern-based index exclusion |
 | [`Explorer Hider`](https://community.obsidian.md/plugins/explorer-hider) | Explorer and bookmark hiding through CSS; context-menu selection | Broader exclusion: index filtering rather than CSS alone |
 | [`File Explorer++`](https://community.obsidian.md/plugins/file-explorer-plus) | Explorer hiding and pinning; wildcard and regex filters | Broader exclusion: can remove files from the index; no pinning |
