@@ -1,4 +1,4 @@
-# Whitelist with negation
+# Allowlist with negation
 
 Because `Advanced Exclude` uses real [`gitignore`](https://git-scm.com/docs/gitignore) syntax, you can invert the logic: ignore **everything** and then re-include only what you want. This is the idiom most people get wrong, so it is worth trying here.
 

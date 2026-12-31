@@ -6,10 +6,6 @@ export const config: MarkdownlintCli2ConfigurationSchema = {
   ...obsidianMarkdownlintCli2Config,
   config: {
     ...obsidianMarkdownlintCli2Config.config,
-    'no-judging-words': {
-      // The title of a published guide, whose address is part of it.
-      ignore: ['whitelist with negation']
-    },
     // Turned on here, against the shared default of off: every paragraph in this repo's markdown is one
     // physical line, and this is what stops hard wrapping from coming back. The key has to live inside
     // `config` - the spread above replaces the whole object, so a key beside it would be silently ignored.

@@ -48,7 +48,7 @@ More: [Exclude a folder](https://mnaoumov.dev/obsidian-advanced-exclude/guides/e
 
 Ignore everything with `*` and bring back only what you want with `!` lines. Folders must be re-included with `!*/` before any `!file` rule can reach inside them, which is the trap that catches most people, and the guide walks through it.
 
-More: [Whitelist with negation](https://mnaoumov.dev/obsidian-advanced-exclude/guides/whitelist-with-negation/)
+More: [Allowlist with negation](https://mnaoumov.dev/obsidian-advanced-exclude/guides/whitelist-with-negation/)
 
 ### Choose how hard a file hides
 
