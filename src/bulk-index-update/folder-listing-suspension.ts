@@ -42,6 +42,7 @@ export function skipFolderListings(adapter: DataAdapterEx, folderPaths: Readonly
     if (hasOwnListRecursive) {
       adapter.listRecursive = originalListRecursive;
     } else {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-never -- `Object.hasOwn` narrows to `never` here, but the method is inherited from the prototype.
       Reflect.deleteProperty(adapter, 'listRecursive');
     }
   };

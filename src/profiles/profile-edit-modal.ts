@@ -1,7 +1,4 @@
-import type {
-  App,
-  DropdownComponent
-} from 'obsidian';
+import type { App } from 'obsidian';
 
 import { appendCodeBlock } from '@mnaoumov/obsidian-lib/html-element';
 import {
@@ -177,7 +174,7 @@ export class ProfileEditModal extends Modal {
   private addBooleanSetting(propertyName: BooleanScalarName, name: string): void {
     new Setting(this.contentEl)
       .setName(name)
-      .addDropdown((dropdown: DropdownComponent) => {
+      .addDropdown((dropdown) => {
         const value = this.draft[propertyName];
         dropdown
           .addOption(INHERIT_VALUE, 'Inherit')

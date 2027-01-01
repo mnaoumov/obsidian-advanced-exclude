@@ -850,7 +850,7 @@ export class IgnorePatternsComponent extends LayoutReadyComponent {
    * device yet. A missing file imports nothing, which is valid, but the path may be mistyped.
    */
   private reportMissingImports(contents: ImportedFileContents): void {
-    const storedPaths: unknown = this.app.loadLocalStorage(REPORTED_MISSING_IMPORTS_LOCAL_STORAGE_KEY);
+    const storedPaths = this.app.loadLocalStorage(REPORTED_MISSING_IMPORTS_LOCAL_STORAGE_KEY);
     const reportedPaths = new Set(Array.isArray(storedPaths) ? storedPaths.filter((path) => typeof path === 'string') : []);
     const missingPaths = [...contents].filter(([, content]) => content === null).map(([path]) => path);
     const newPaths = missingPaths.filter((path) => !reportedPaths.has(path));

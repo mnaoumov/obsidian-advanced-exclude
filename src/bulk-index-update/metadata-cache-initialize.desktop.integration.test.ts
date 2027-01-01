@@ -116,7 +116,7 @@ describe('metadataCache.initialize with paths hidden', () => {
             if (isHadOwn) {
               record[key] = original;
             } else {
-              // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- drops the own stub so the prototype method shows through again.
+              // eslint-disable-next-line @typescript-eslint/no-dynamic-delete, @typescript-eslint/no-unsafe-never -- drops the own stub so the prototype method shows through again; `Object.hasOwn` narrows to `never` here.
               delete record[key];
             }
           };

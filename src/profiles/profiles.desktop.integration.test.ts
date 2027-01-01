@@ -113,7 +113,7 @@ describe('Profiles', () => {
         const base = snapshot();
         const work = await activate('work-id');
         const both = await activate('both-id');
-        const storedActiveProfileId: unknown = app.loadLocalStorage(localStorageKey);
+        const storedActiveProfileId = app.loadLocalStorage(localStorageKey);
         const dataJson = await app.vault.adapter.read(`${plugin.manifest.dir ?? ''}/data.json`);
         const backToBase = await activate(null);
 
