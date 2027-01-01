@@ -54,7 +54,7 @@ export class SuggestionRemovalComponent extends MonkeyAroundComponent {
       });
     }
     if (suggestions instanceof Promise) {
-      return suggestions.then((resolved: unknown) => this.filterSuggestions(resolved));
+      return suggestions.then((resolved) => this.filterSuggestions(resolved));
     }
     return suggestions;
   }

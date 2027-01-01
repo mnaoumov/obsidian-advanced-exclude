@@ -44,6 +44,7 @@ export function suspendRelatedLinksUpdates(app: App): () => void {
       if (wasOwnProperty) {
         metadataCache.updateRelatedLinks = originalUpdateRelatedLinks;
       } else {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-never -- `Object.hasOwn` narrows to `never` here, but the method is inherited from the prototype.
         delete (metadataCache as Partial<MetadataCache>).updateRelatedLinks;
       }
     }

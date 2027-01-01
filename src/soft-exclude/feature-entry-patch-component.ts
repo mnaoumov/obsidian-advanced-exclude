@@ -139,6 +139,7 @@ export class FeatureEntryPatchComponent extends MonkeyAroundComponent {
     this.patchedPrototypes.add(prototype);
     this.registerMethodPatch({
       $object: prototype,
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-never -- `MethodKeys<Holder>` is `never` only until a caller names the holder.
       methodName,
       patchHandler: ({ fallback, originalThis }) => {
         return isSoftExcludeActive(this.pluginSettingsComponent)

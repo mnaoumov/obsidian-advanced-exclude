@@ -93,7 +93,7 @@ export class PluginSettingsComponent extends PluginSettingsComponentBase<PluginS
       pluginSettingsClass: PluginSettings
     });
     this.app = params.app;
-    const storedId: unknown = this.app.loadLocalStorage(ACTIVE_PROFILE_LOCAL_STORAGE_KEY);
+    const storedId = this.app.loadLocalStorage(ACTIVE_PROFILE_LOCAL_STORAGE_KEY);
     this._activeProfileId = typeof storedId === 'string' ? storedId : null;
   }
 

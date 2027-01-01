@@ -403,6 +403,7 @@ async function runStep(vaultPath: string, step: LifecycleStep, excludeMode: Excl
             break;
           }
           default: {
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-never -- the `switch` is exhaustive; this reports a value outside the type.
             return { error: `Unknown step ${String(currentStep)}`, step: currentStep };
           }
         }

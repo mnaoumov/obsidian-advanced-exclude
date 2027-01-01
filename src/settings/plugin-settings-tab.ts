@@ -217,7 +217,7 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
                   textArea.inputEl.addClass('ignore-patterns-control');
                   textArea
                     .setValue(this.ignorePatternsComponent.getLocalPatternsText())
-                    .onChange((value: string) => {
+                    .onChange((value) => {
                       // Written once the typing pauses; the tab's hide and Apply write a waiting text first.
                       this.ignorePatternsComponent.scheduleLocalPatternsSave(value);
                     });
