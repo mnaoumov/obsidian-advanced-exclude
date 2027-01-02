@@ -1,5 +1,26 @@
 # CHANGELOG
 
+## 5.6.0
+
+This release has 1 new feature, 2 fixes and 5 documentation changes. 4 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- **property-rules:** exclude notes whose date has passed, with rules such as `endDate < today`
+
+### Fixed
+
+- **property-rules:** match date-times with a `+0200` or `+02` offset, and never one with an impossible time
+- **index-projection:** stop waiting 100 ms per item while applying exclusions in a hidden window
+
+### Documentation
+
+- split AGENTS.md into topic files that are read on demand
+- **readme:** link the `Allowlist with negation` guide at its new address
+- rename the Whitelist guide to `Allowlist with negation`, with a redirect from its old address
+- **readme:** say how the `Soft` mode and `Alias Quick Switcher`'s filters differ
+- count a plugin of another author as a third party
+
 ## 5.5.0
 
 This release has 2 new features, 3 fixes, 1 improvement and 3 documentation changes. 7 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
