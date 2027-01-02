@@ -160,7 +160,7 @@ export const config = defineObsidianPluginVitestConfig({
      *
      * - The Reload-button test fakes `location.reload` by redefining `window.location`, which `vmThreads`
      *   makes non-configurable.
-     * - The date rules are tested in time zones other than UTC. Setting `TZ` changes the zone of a process, so
+     * - The date rules are tested in a time zone other than UTC. Setting `TZ` changes the zone of a process, so
      *   it does nothing in a `vmThreads` worker.
      */
     context.globalStubTestFiles.push(

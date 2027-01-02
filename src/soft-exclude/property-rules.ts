@@ -1,3 +1,9 @@
+import {
+  isCalendarDay,
+  parseCalendarDay,
+  toLocalCalendarDay
+} from '@mnaoumov/typescript-lib/calendar-day';
+
 import type { PatternFinding } from '../patterns/pattern-validation.ts';
 
 import { PatternFindingSeverity } from '../patterns/pattern-validation.ts';
@@ -60,10 +66,7 @@ const DAY_COMPARATORS: Record<ComparisonOperator, DayComparator> = {
 
 // Splits a line at its first run of comparison characters, when no `:` comes before it.
 const COMPARISON_REG_EXP = /^(?<Key>[^:<>=]*)(?<Operator>[<>=]+)(?<Operand>.*)$/;
-const DAY_REG_EXP = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_WITH_TIME_REG_EXP = /^\d{4}-\d{2}-\d{2}[t ]\d/i;
-// A zone is `z`, or an offset in any ISO 8601 form: `+02:00`, `+0200` or `+02`.
-const DATE_VALUE_REG_EXP = /^(?<Day>\d{4}-\d{2}-\d{2})(?:[t ](?<Time>\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)(?<Zone>z|(?<ZoneHours>[+-]\d{2})(?::?(?<ZoneMinutes>\d{2}))?)?)?$/;
 
 /**
  * Whether {@link frontmatter} matches any of {@link rules}. A list property matches when any of its items does; values
@@ -184,18 +187,12 @@ function describeNoComparison(propertyName: string): string {
 }
 
 function doesPassDateComparison(item: string, comparison: PropertyDateComparison): boolean {
-  const itemDay = parseValueDay(item);
-  return itemDay !== null && DAY_COMPARATORS[comparison.operator](itemDay, comparison.day ?? toLocalDay(new Date()));
+  const itemDay = parseCalendarDay(item);
+  return itemDay !== null && DAY_COMPARATORS[comparison.operator](itemDay, comparison.day ?? toLocalCalendarDay(new Date()));
 }
 
 function isComparisonOperator(operator: string): operator is ComparisonOperator {
   return Object.hasOwn(DAY_COMPARATORS, operator);
-}
-
-function isRealDay(day: string): boolean {
-  const time = Date.parse(`${day}T00:00:00Z`);
-  // A day past the end of its month, such as `2026-02-31`, rolls over into the next one.
-  return !Number.isNaN(time) && new Date(time).toISOString().startsWith(day);
 }
 
 function parseComparison(line: string): null | Pick<PropertyRule, 'dateComparison' | 'key'> {
@@ -207,32 +204,7 @@ function parseComparison(line: string): null | Pick<PropertyRule, 'dateCompariso
   if (operand === TODAY) {
     return { dateComparison: { day: null, operator }, key };
   }
-  return DAY_REG_EXP.test(operand) && isRealDay(operand) ? { dateComparison: { day: operand, operator }, key } : null;
-}
-
-/**
- * @returns The calendar day of a lower-cased date or date-time, or `null` when {@link item} is neither. A date-time with
- * a zone is moved to the local time zone; one without is local already, which is how Obsidian writes it.
- */
-function parseValueDay(item: string): null | string {
-  const match = DATE_VALUE_REG_EXP.exec(item);
-  if (!match) {
-    return null;
-  }
-  const [, day = '', time, zone, zoneHours, zoneMinutes = '00'] = match;
-  if (!isRealDay(day)) {
-    return null;
-  }
-  if (time === undefined) {
-    return day;
-  }
-  // `+02:00` is the one form of an offset that every engine reads. `Date` refuses a time or an offset that does not exist.
-  const offset = zoneHours === undefined ? 'Z' : `${zoneHours}:${zoneMinutes}`;
-  const date = new Date(`${day}T${time}${offset}`);
-  if (Number.isNaN(date.getTime())) {
-    return null;
-  }
-  return zone === undefined ? day : toLocalDay(date);
+  return isCalendarDay(operand) ? { dateComparison: { day: operand, operator }, key } : null;
 }
 
 function splitAtOperator(line: string): ComparisonParts | null {
@@ -257,19 +229,6 @@ function toItems(value: unknown): string[] {
     }
   }
   return items;
-}
-
-/**
- * @returns The `yyyy-MM-dd` day of {@link date} in the local time zone, in ASCII digits whatever the locale.
- */
-function toLocalDay(date: Date): string {
-  const YEAR_LENGTH = 4;
-  const MONTH_OR_DAY_LENGTH = 2;
-  return [
-    String(date.getFullYear()).padStart(YEAR_LENGTH, '0'),
-    String(date.getMonth() + 1).padStart(MONTH_OR_DAY_LENGTH, '0'),
-    String(date.getDate()).padStart(MONTH_OR_DAY_LENGTH, '0')
-  ].join('-');
 }
 
 function unquote(value: string): string {
