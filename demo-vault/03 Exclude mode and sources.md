@@ -14,28 +14,28 @@ The **Exclude mode** dropdown controls how aggressively ignored files are hidden
 
 Try it: with `Archive/` still ignored, switch the mode to **Files pane**. The `Archive/` folder stays hidden in the Files pane, but a search for `Draft` finds the note again. Switch to **Soft**: the folder is back in the Files pane, and a search for `Draft` finds nothing. Switch back to **Full** to hide it everywhere.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Ignore the Archive folder (if you have not already)
 ---
 await require('/demoSetup.ts').excludeArchiveFolder(app);
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Exclude mode - Files pane only
 ---
 await require('/demoSetup.ts').changeSettings(app, { excludeMode: 'FilesPane' });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Exclude mode - Full (the default)
 ---
 await require('/demoSetup.ts').changeSettings(app, { excludeMode: 'Full' });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Exclude mode - Soft, like Obsidian's Excluded files
 ---
@@ -55,14 +55,14 @@ Manual equivalent: pick from the **Exclude mode** dropdown. Search for `Draft` a
 
 It applies in the **Soft** mode only: the other modes hide a file before Obsidian has read its properties. [Shared/Spoilers](<./Shared/Spoilers.md>) carries `visibility: gm-only`, the kind of note a game master keeps out of search while preparing a session.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Soft mode, and exclude notes with visibility gm-only
 ---
 await require('/demoSetup.ts').changeSettings(app, { excludeMode: 'Soft', propertyRules: 'visibility: gm-only' });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Clear the property rules
 ---
@@ -85,14 +85,14 @@ A line that looks like a comparison but holds no valid date, such as `endDate < 
 
 [Shared/Office lease](<./Shared/Office lease.md>) ended in 2024, and [Shared/Warehouse lease](<./Shared/Warehouse lease.md>) runs until 2099.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Soft mode, and exclude notes whose endDate has passed
 ---
 await require('/demoSetup.ts').changeSettings(app, { excludeMode: 'Soft', propertyRules: 'endDate < today' });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Clear the date rule and go back to the Full mode
 ---
@@ -112,7 +112,7 @@ In the **Soft** mode, four toggles, all on by default, choose which features lea
 
 Turn off all but **unlinked mentions** to keep a folder of reference notes from cluttering every note's unlinked mentions, while search, graph and the quick switcher still find it. Obsidian's own **Excluded files** still apply everywhere.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Soft mode, Archive left out of unlinked mentions only
 ---
@@ -125,7 +125,7 @@ await require('/demoSetup.ts').changeSettings(app, {
 });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Turn every Soft feature back on
 ---
@@ -148,7 +148,7 @@ In the quick switcher and in link suggestions, Obsidian does not leave an exclud
 
 The files stay in the Files pane and in links either way. The toggles act on what this plugin soft-excludes, so they need **Soft: exclude from other features** on, and Obsidian's own **Excluded files** keep their lower rank.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Soft mode, Archive removed from the quick switcher and link suggestions
 ---
@@ -160,7 +160,7 @@ await require('/demoSetup.ts').changeSettings(app, {
 });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Only rank them lower again (the default)
 ---
@@ -173,14 +173,14 @@ Manual equivalent: pick **Soft** in the **Exclude mode** dropdown and turn on bo
 
 The exclude mode covers every pattern at once. To hide some files entirely and only keep others out of search, put the second set in **Soft patterns**. They soft-exclude their matches in every mode, by the same **Soft: exclude from ...** toggles, while the other patterns keep the mode you picked. In the **Soft** mode they simply add to the other patterns.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Full mode, and soft-exclude Shared/Spoilers.md
 ---
 await require('/demoSetup.ts').changeSettings(app, { excludeMode: 'Full', softIgnorePatterns: 'Shared/Spoilers.md' });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Clear the soft patterns
 ---
@@ -197,14 +197,14 @@ Manual equivalent: pick **Full** in the **Exclude mode** dropdown and type `Shar
 
 **Include `.gitignore` patterns** (a toggle, off by default) also honors any `.gitignore` file in your vault. If your vault is a `git` repository, the files `git` already ignores get hidden from Obsidian too - no need to restate them in the plugin. It starts off because a vault that happens to be a `git` repository should not change how it looks the moment the plugin is installed - turn it on when you want that.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Turn both source toggles on
 ---
 await require('/demoSetup.ts').changeSettings(app, { shouldIgnoreExcludedFiles: true, shouldIncludeGitIgnorePatterns: true });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Restore the defaults for both
 ---

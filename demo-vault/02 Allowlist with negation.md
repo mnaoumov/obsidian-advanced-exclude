@@ -10,7 +10,7 @@ Once `*` ignores everything, a negated file rule like `!*.md` will **not** work 
 
 This is the idiom most people get wrong, and the middle line is why - so the button applies all of it at once, exactly as written:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Ignore everything except Markdown notes
 ---
@@ -35,7 +35,7 @@ Manual equivalent:
 
 Then drop the `!*/` line by hand and apply again - everything disappears, which is the trap described above. The button below puts the vault back:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Clear every ignore pattern
 ---

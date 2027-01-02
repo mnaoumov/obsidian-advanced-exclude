@@ -9,7 +9,7 @@ The simplest use of `Advanced Exclude`: hide an entire folder and everything und
 
 ## Exclude it
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Ignore the Archive folder
 ---
@@ -29,7 +29,7 @@ Manual equivalent:
 
 To bring the folder back at any point:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Clear every ignore pattern
 ---

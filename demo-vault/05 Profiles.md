@@ -10,7 +10,7 @@ When no profile is active, the **base settings** apply - the ignore patterns and
 
 Switch profiles from the `Exclude:` item in the status bar, or with the `Advanced Exclude: Switch profile...` and `Advanced Exclude: Use base settings` commands. The status-bar item appears once a profile exists.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Create the demo profiles
 ---
@@ -22,21 +22,21 @@ This creates two profiles:
 - `Hide archive`, with the single pattern `Archive/`.
 - `Focus`, whose patterns are `@import Hide archive` followed by `Shared/`.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Activate "Hide archive"
 ---
 await require('/demoSetup.ts').activateProfile(app, 'demo-hide-archive');
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Activate "Focus"
 ---
 await require('/demoSetup.ts').activateProfile(app, 'demo-focus');
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Back to the base settings
 ---
@@ -81,7 +81,7 @@ Mistakes are reported, never silently dropped: the profile editor lists an unkno
 
 ## Clean up
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Remove the demo profiles
 ---
