@@ -16,7 +16,7 @@ The answer comes from the very matcher that hides the files, so it never disagre
 
 1. Set up patterns that fight over one note, in the `Files pane` mode so the hidden notes stay easy to reach:
 
-   ```code-button
+   ```codescript-toolkit-button
    ---
    caption: Patterns that fight over Archive/Draft
    ---
@@ -37,7 +37,7 @@ The answer comes from the very matcher that hides the files, so it never disagre
 5. Under **What is excluded now**, press **Show**. It lists what is hidden, grouped by the line that hides it, with a count for each: `Archive/*` on line 1 and `Archive/Draft.md` on line 3. Open a group to see its paths.
 6. Put everything back:
 
-   ```code-button
+   ```codescript-toolkit-button
    ---
    caption: Clear every ignore pattern and go back to the Full mode
    ---

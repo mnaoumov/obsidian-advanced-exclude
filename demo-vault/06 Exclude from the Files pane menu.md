@@ -12,7 +12,7 @@ A character that means something in a `gitignore` line, such as `*` or `[`, is e
 1. Right-click [Archive/Draft](<./Archive/Draft.md>) in the Files pane and choose **Exclude**. It disappears, and a notice names the line it added.
 2. Clear the patterns again:
 
-   ```code-button
+   ```codescript-toolkit-button
    ---
    caption: Clear every ignore pattern
    ---
@@ -27,14 +27,14 @@ A character that means something in a `gitignore` line, such as `*` or `[`, is e
 
 By default the menu writes to the **Global patterns**, which sync with the vault. To keep the lines on this device only, switch the **Files pane menu writes to** setting to **Local patterns**, and they go to `.obsidianignore` instead:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Files pane menu - write to .obsidianignore
 ---
 await require('/demoSetup.ts').changeSettings(app, { excludeMenuLayer: 'Local' });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Files pane menu - write to the global patterns (the default)
 ---
